@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séance 1 — Déclic & mise en mouvement</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .timeline {
+      display: flex; flex-direction: column; gap: 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: ''; position: absolute; left: 4.2rem; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .timeline-block {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .timeline-block:last-child { border-bottom: none; }
+    .timeline-time {
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--text-dim); text-align: right;
+      padding-top: .2rem;
+      position: relative; z-index: 1;
+    }
+    .timeline-time::after {
+      content: ''; position: absolute;
+      right: -1.7rem; top: .55rem;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--bg-2); border: 1px solid var(--border-2);
+    }
+    .timeline-block.highlight .timeline-time::after {
+      background: var(--cyan); border-color: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .timeline-content h3 { font-size: 1rem; margin-bottom: .4rem; }
+    .timeline-content p { font-size: .9rem; }
+
+    .demo-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .demo-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color .25s, transform .2s, box-shadow .25s;
+    }
+    .demo-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: var(--cyan-glow);
+    }
+    .demo-card__preview {
+      height: 140px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .demo-card__preview canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .demo-card__body { padding: 1.25rem; }
+    .demo-card__type {
+      font-family: var(--font-code); font-size: .72rem;
+      color: var(--text-dim); letter-spacing: .1em;
+      text-transform: uppercase; margin-bottom: .4rem;
+    }
+    .demo-card__title {
+      font-family: var(--font-head); font-size: 1.05rem;
+      font-weight: 700; color: var(--text); margin-bottom: .4rem;
+    }
+    .demo-card__desc { font-size: .88rem; color: var(--text-dim); }
+    .demo-card__link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      margin-top: .85rem;
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--cyan); background: var(--cyan-dim);
+      border: 1px solid rgba(0,229,212,.2);
+      border-radius: 6px; padding: .35rem .85rem;
+      text-decoration: none; transition: background .2s;
+    }
+    .demo-card__link:hover { background: rgba(0,229,212,.2); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="index.html" class="active">Séance 1</a></li>
+      <li><a href="#">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div class="page-header__meta">Séance 01 / 05 · 3h30</div>
+    <h1 class="page-header__title">Déclic &amp;<br>mise en mouvement</h1>
+    <p class="page-header__subtitle">
+      Les maths sont déjà dans votre code. Aujourd'hui on les nomme,
+      on les voit, on commence à les maîtriser.
+    </p>
+    <div class="flex flex-wrap gap-sm mt-md">
+      <span class="badge badge--tronc">Tronc commun</span>
+      <span class="badge badge--lab">Démo fractale</span>
+      <span class="badge badge--lab">Mini-lab probabilités</span>
+      <span class="badge badge--lab">Mini-lab vecteurs</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── DÉMOS & LABS ───────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Démos &amp; labs de la séance</div>
+    <div class="demo-cards">
+
+      <div class="demo-card">
+        <div class="demo-card__preview">
+          <canvas id="thumb-mandelbrot"></canvas>
+        </div>
+        <div class="demo-card__body">
+          <div class="demo-card__type">Démo choc · 0–40 min</div>
+          <div class="demo-card__title">Ensemble de Mandelbrot V1</div>
+          <div class="demo-card__desc">
+            <code style="color:var(--cyan); font-size:.85rem">z = z² + c</code><br>
+            La version minimaliste : une formule, une infinité de complexité.
+          </div>
+          <a href="demo-mandelbrot-v1.html" class="demo-card__link">→ Ouvrir la démo</a>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card__preview">
+          <canvas id="thumb-mandelbrot-v4"></canvas>
+        </div>
+        <div class="demo-card__body">
+          <div class="demo-card__type">Démo avancée</div>
+          <div class="demo-card__title">Ensemble de Mandelbrot V4</div>
+          <div class="demo-card__desc">Zoom interactif, palettes de couleurs, ensemble de Julia avec paramètre <em>c</em> modifiable.</div>
+          <a href="demo-mandelbrot-v4.html" class="demo-card__link">→ Ouvrir la démo</a>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card__preview">
+          <canvas id="thumb-proba"></canvas>
+        </div>
+        <div class="demo-card__body">
+          <div class="demo-card__type">Mini-lab 1 · 40–70 min</div>
+          <div class="demo-card__title">Simulation probabiliste</div>
+          <div class="demo-card__desc">10 000 lancers de pièce. Visualiser la convergence de la fréquence vers la probabilité.</div>
+          <a href="lab-probabilites.html" class="demo-card__link">→ Ouvrir le lab</a>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card__preview">
+          <canvas id="thumb-vecteurs"></canvas>
+        </div>
+        <div class="demo-card__body">
+          <div class="demo-card__type">Mini-lab 2 · 90–120 min</div>
+          <div class="demo-card__title">Vecteurs visuels</div>
+          <div class="demo-card__desc">Un point, une vitesse, un vecteur. Construire le mouvement depuis position et vélocité.</div>
+          <a href="lab-vecteurs.html" class="demo-card__link">→ Ouvrir le lab</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── DÉROULÉ ────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Déroulé minute par minute</div>
+    <div class="timeline">
+
+      <div class="timeline-block">
+        <div class="timeline-time">0 – 20</div>
+        <div class="timeline-content">
+          <h3>Icebreaker cognitif</h3>
+          <p>« Où voyez-vous des maths dans un site web ? » — Post-it / tableau. Puis démonstrations live : <code>transform: rotate()</code>, cubic-bezier, Canvas, pourcentages dynamiques.</p>
+          <p class="mt-sm" style="color:var(--cyan); font-family:var(--font-code); font-size:.85rem">Message : Vous faites déjà des maths. Le problème, c'est que vous ne les nommez pas.</p>
+        </div>
+      </div>
+
+      <div class="timeline-block highlight">
+        <div class="timeline-time">20 – 40</div>
+        <div class="timeline-content">
+          <h3>🎨 Démo choc — Ensemble de Mandelbrot</h3>
+          <p>On montre <code style="color:var(--cyan)">z = z² + c</code>. Pas d'explication complète. Juste de la curiosité.</p>
+          <div class="flex gap-sm mt-sm">
+            <a href="demo-mandelbrot-v1.html" style="font-family:var(--font-code); font-size:.78rem; color:var(--cyan)">→ V1 (minimaliste)</a>
+            <span style="color:var(--text-dim)">·</span>
+            <a href="demo-mandelbrot-v4.html" style="font-family:var(--font-code); font-size:.78rem; color:var(--cyan)">→ V4 (sophistiquée)</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-block highlight">
+        <div class="timeline-time">40 – 70</div>
+        <div class="timeline-content">
+          <h3>🧪 Mini-lab 1 — Simulation probabiliste</h3>
+          <p>Simuler 10 000 lancers de pièce. Fréquence → probabilité. Lien avec A/B testing, taux de conversion.</p>
+          <a href="lab-probabilites.html" style="font-family:var(--font-code); font-size:.78rem; color:var(--cyan)">→ Ouvrir le lab</a>
+        </div>
+      </div>
+
+      <div class="timeline-block">
+        <div class="timeline-time">70 – 90</div>
+        <div class="timeline-content">
+          <h3>☕ Pause</h3>
+        </div>
+      </div>
+
+      <div class="timeline-block highlight">
+        <div class="timeline-time">90 – 120</div>
+        <div class="timeline-content">
+          <h3>🐦 Mini-lab 2 — Vecteurs visuels</h3>
+          <p>Un point + une vitesse = mouvement. Construction pas à pas. Intro aux boids.</p>
+          <a href="lab-vecteurs.html" style="font-family:var(--font-code); font-size:.78rem; color:var(--cyan)">→ Ouvrir le lab</a>
+        </div>
+      </div>
+
+      <div class="timeline-block">
+        <div class="timeline-time">120 – 150</div>
+        <div class="timeline-content">
+          <h3>Mise en abstraction douce</h3>
+          <p>Formalisation sans théorèmes : fonction = transformation, probabilité = modèle d'incertitude, vecteur = déplacement structuré. Schémas.</p>
+        </div>
+      </div>
+
+      <div class="timeline-block">
+        <div class="timeline-time">150 – 200</div>
+        <div class="timeline-content">
+          <h3>Présentation du projet fil rouge</h3>
+          <p>Les 4 pôles. Constitution des équipes (3–4 étudiants). Brainstorm rapide.</p>
+        </div>
+      </div>
+
+      <div class="timeline-block">
+        <div class="timeline-time">200 – 210</div>
+        <div class="timeline-content">
+          <h3>Exit ticket</h3>
+          <p>Chaque étudiant écrit : une chose comprise · une chose floue · une idée de projet.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── BRIQUES ABORDÉES ───────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Briques du tronc commun abordées</div>
+    <div class="card-grid">
+      <div class="concept-box">
+        <div class="concept-box__formula">P = fréquence stabilisée</div>
+        <p>Une probabilité est un modèle qui donne un sens à la fréquence observée sur un grand nombre d'essais.</p>
+      </div>
+      <div class="concept-box">
+        <div class="concept-box__formula">v⃗ = { x: dx, y: dy }</div>
+        <p>Un vecteur encode direction et intensité d'un déplacement. Plus puissant que deux coordonnées brutes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · Séance 1 · Déclic &amp; mise en mouvement</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+  /* ── Thumbnail animations ────────────────────────────────────────── */
+
+  // Mandelbrot thumbnail
+  (function() {
+    const c = document.getElementById('thumb-mandelbrot');
+    c.width = 400; c.height = 140;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const maxIter = 60;
+    for (let px = 0; px < W; px++) {
+      for (let py = 0; py < H; py++) {
+        const cx = (px - W*0.65) / (W*0.22);
+        const cy = (py - H*0.5)  / (H*0.4);
+        let zx = 0, zy = 0, i = 0;
+        while (zx*zx + zy*zy < 4 && i < maxIter) {
+          const tmp = zx*zx - zy*zy + cx;
+          zy = 2*zx*zy + cy; zx = tmp; i++;
+        }
+        const t = i / maxIter;
+        const r = Math.floor(9 * (1-t) * t*t*t * 255);
+        const g = Math.floor(15 * (1-t)*(1-t) * t*t * 255);
+        const b = Math.floor(8.5 * (1-t)*(1-t)*(1-t) * t * 255 + t*50);
+        ctx.fillStyle = i === maxIter ? '#000' : `rgb(${r},${g+80},${b+180})`;
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+  })();
+
+  // V4 thumbnail (Julia set preview)
+  (function() {
+    const c = document.getElementById('thumb-mandelbrot-v4');
+    c.width = 400; c.height = 140;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const maxIter = 80;
+    const cr = -0.7, ci = 0.27;
+    for (let px = 0; px < W; px++) {
+      for (let py = 0; py < H; py++) {
+        let zx = (px - W/2) / (W*0.3);
+        let zy = (py - H/2) / (H*0.48);
+        let i = 0;
+        while (zx*zx + zy*zy < 4 && i < maxIter) {
+          const tmp = zx*zx - zy*zy + cr;
+          zy = 2*zx*zy + ci; zx = tmp; i++;
+        }
+        const t = i / maxIter;
+        const h = (t * 360 + 200) % 360;
+        ctx.fillStyle = i === maxIter ? '#000' : `hsl(${h},80%,${40+t*20}%)`;
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+  })();
+
+  // Proba thumbnail — convergence curve
+  (function() {
+    const c = document.getElementById('thumb-proba');
+    c.width = 400; c.height = 140;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0d0d1a';
+    ctx.fillRect(0,0,400,140);
+    ctx.strokeStyle = '#1f1f3a';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 400; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,140); ctx.stroke();
+    }
+    // simulate
+    let piles = 0;
+    ctx.beginPath(); ctx.strokeStyle = '#00e5d4'; ctx.lineWidth = 1.5;
+    ctx.moveTo(0, 70);
+    for (let i = 1; i <= 400; i++) {
+      if (Math.random() < 0.5) piles++;
+      const freq = piles / i;
+      ctx.lineTo(i, 140 - freq * 140);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,229,212,.25)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0,70); ctx.lineTo(400,70); ctx.stroke();
+  })();
+
+  // Vecteurs thumbnail
+  (function() {
+    const c = document.getElementById('thumb-vecteurs');
+    c.width = 400; c.height = 140;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0d0d1a';
+    ctx.fillRect(0,0,400,140);
+    const pts = Array.from({length: 20}, () => ({
+      x: Math.random()*400, y: Math.random()*140,
+      vx: (Math.random()-.5)*2, vy: (Math.random()-.5)*2
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.fillStyle = 'rgba(13,13,26,.15)';
+      ctx.fillRect(0,0,400,140);
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > 400) p.vx *= -1;
+        if (p.y < 0 || p.y > 140) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+        ctx.fillStyle = '#00e5d4'; ctx.fill();
+        // arrow
+        ctx.strokeStyle = 'rgba(0,229,212,.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + p.vx*12, p.y + p.vy*12);
+        ctx.stroke();
+      });
+      if (frame++ < 300) requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+</script>
+</body>
+</html>

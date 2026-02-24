@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Lab — Maths × Développement Web</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <style>
+    .hero {
+      padding: 7rem 0 5rem;
+      position: relative; z-index: 1;
+    }
+    .hero__eyebrow {
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--cyan); letter-spacing: .2em; text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .hero__eyebrow::before {
+      content: ''; width: 32px; height: 1px; background: var(--cyan);
+    }
+    .hero__title { color: var(--text); }
+    .hero__title span { color: var(--cyan); }
+    .hero__desc {
+      margin-top: 1.25rem; max-width: 560px;
+      font-size: 1.05rem; color: var(--text-mid);
+    }
+    .hero__tagline {
+      margin-top: 2rem;
+      font-family: var(--font-code); font-size: .9rem;
+      color: var(--text-dim);
+      border-left: 2px solid var(--cyan);
+      padding-left: 1rem; line-height: 2;
+    }
+
+    /* ── SÉANCES GRID ── */
+    .seance-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color .25s, transform .2s;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .seance-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+      box-shadow: var(--cyan-glow);
+    }
+    .seance-card__num {
+      font-family: var(--font-code); font-size: .72rem;
+      color: var(--text-dim); letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 1.25rem 1.5rem .75rem;
+    }
+    .seance-card__title {
+      font-family: var(--font-head); font-size: 1.2rem;
+      font-weight: 700; color: var(--text);
+      padding: 0 1.5rem .5rem;
+    }
+    .seance-card__theme {
+      font-size: .88rem; color: var(--cyan);
+      font-family: var(--font-code);
+      padding: 0 1.5rem .75rem;
+    }
+    .seance-card__desc {
+      font-size: .88rem; color: var(--text-dim);
+      padding: 0 1.5rem 1.25rem;
+      line-height: 1.5;
+    }
+    .seance-card__footer {
+      border-top: 1px solid var(--border);
+      padding: .9rem 1.5rem;
+      display: flex; gap: .5rem; flex-wrap: wrap;
+    }
+    .seance-card--active { border-color: var(--cyan); }
+
+    /* ── POLES GRID ── */
+    .poles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .pole-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.4rem 1.2rem;
+    }
+    .pole-card__icon { font-size: 1.6rem; margin-bottom: .6rem; }
+    .pole-card__name {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1rem; margin-bottom: .3rem;
+    }
+    .pole-card__phrase {
+      font-size: .82rem; color: var(--text-dim);
+      font-style: italic; line-height: 1.5;
+      margin-bottom: .8rem;
+    }
+    .pole-card__math {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--text-dim);
+      display: flex; flex-direction: column; gap: .2rem;
+    }
+    .pole-card--sim  { border-left: 3px solid var(--pole-sim); }
+    .pole-card--data { border-left: 3px solid var(--pole-data); }
+    .pole-card--geo  { border-left: 3px solid var(--pole-geo); }
+    .pole-card--sec  { border-left: 3px solid var(--pole-sec); }
+
+    /* ── METHOD ── */
+    .method-chain {
+      display: flex; align-items: center; gap: 0;
+      flex-wrap: wrap; margin-top: 1.5rem;
+    }
+    .method-step {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .6rem 1rem;
+      font-family: var(--font-code); font-size: .8rem;
+      color: var(--cyan); letter-spacing: .05em;
+    }
+    .method-arrow {
+      color: var(--text-dim); font-size: 1rem;
+      padding: 0 .5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="index.html" class="active">Accueil</a></li>
+      <li><a href="seance-1/index.html">Séance 1</a></li>
+      <li><a href="#">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="hero">
+    <div class="hero__eyebrow">Bachelor 3 · Développement Web · École Decode</div>
+    <h1 class="hero__title">
+      Mathématiques<br>appliquées au<br><span class="glow-cyan">développement web</span>
+    </h1>
+    <p class="hero__desc">
+      Un site web comme laboratoire mathématique interactif.
+      Cinq séances pour passer de la corvée à la puissance.
+    </p>
+    <div class="hero__tagline">
+      Les maths sont le moteur invisible<br>
+      des interfaces, des algorithmes et de l'innovation web.
+    </div>
+    <div class="method-chain mt-lg">
+      <div class="method-step">Code</div>
+      <div class="method-arrow">→</div>
+      <div class="method-step">Manipuler</div>
+      <div class="method-arrow">→</div>
+      <div class="method-step">Verbaliser</div>
+      <div class="method-arrow">→</div>
+      <div class="method-step">Abstraire</div>
+      <div class="method-arrow">→</div>
+      <div class="method-step">Réinvestir</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SÉANCES ────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Les 5 séances</div>
+    <div class="card-grid">
+
+      <a href="seance-1/index.html" class="seance-card seance-card--active">
+        <div class="seance-card__num">Séance 01 · 3h30</div>
+        <div class="seance-card__title">Déclic & mise en mouvement</div>
+        <div class="seance-card__theme">Les maths sont déjà dans votre code</div>
+        <div class="seance-card__desc">Déconstruction de l'anxiété. Ensemble de Mandelbrot. Probabilité et vecteurs en JS. Lancement du projet.</div>
+        <div class="seance-card__footer">
+          <span class="badge badge--tronc">Tronc commun</span>
+          <span class="badge badge--lab">2 mini-labs</span>
+        </div>
+      </a>
+
+      <a href="#" class="seance-card">
+        <div class="seance-card__num">Séance 02 · 3h30</div>
+        <div class="seance-card__title">Outils communs fondamentaux</div>
+        <div class="seance-card__theme">Fonction · Probabilité · Vecteur</div>
+        <div class="seance-card__desc">Trois briques du tronc commun construites expérientiellement sur Canvas. Ateliers dirigés.</div>
+        <div class="seance-card__footer">
+          <span class="badge badge--tronc">Tronc commun</span>
+          <span class="badge badge--lab">3 mini-labs</span>
+        </div>
+      </a>
+
+      <a href="#" class="seance-card">
+        <div class="seance-card__num">Séance 03 · 3h30</div>
+        <div class="seance-card__title">Structure & algorithme</div>
+        <div class="seance-card__theme">Graphe · Algorithme · Exposé intermédiaire</div>
+        <div class="seance-card__desc">Graphe = structure relationnelle. BFS visualisé. Exposés de groupe 10 min. Formalisation du modèle projet.</div>
+        <div class="seance-card__footer">
+          <span class="badge badge--tronc">Tronc commun</span>
+          <span class="badge badge--lab">1 mini-lab</span>
+        </div>
+      </a>
+
+      <a href="#" class="seance-card">
+        <div class="seance-card__num">Séance 04 · 3h30</div>
+        <div class="seance-card__title">Intégration, formalisation & wow</div>
+        <div class="seance-card__theme">Rendre le modèle visible</div>
+        <div class="seance-card__desc">Audit math, page "Les maths derrière", effet portfolio. Un recruteur doit comprendre en 10 secondes.</div>
+        <div class="seance-card__footer">
+          <span class="badge badge--lab">Tous pôles</span>
+        </div>
+      </a>
+
+      <a href="#" class="seance-card">
+        <div class="seance-card__num">Séance 05 · 3h30</div>
+        <div class="seance-card__title">Soutenances & métacognition</div>
+        <div class="seance-card__theme">Cristallisation · Fierté · Portfolio</div>
+        <div class="seance-card__desc">Répétition guidée. Soutenances 12 min. Débrief collectif. Auto-évaluation finale.</div>
+        <div class="seance-card__footer">
+          <span class="badge badge--lab">Soutenance</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4 PÔLES ────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Les 4 pôles thématiques</div>
+    <div class="poles-grid">
+
+      <div class="pole-card pole-card--sim">
+        <div class="pole-card__icon">🧪</div>
+        <div class="pole-card__name" style="color:var(--pole-sim)">Simulation & émergence</div>
+        <div class="pole-card__phrase">Des règles simples produisent des comportements complexes.</div>
+        <div class="pole-card__math">
+          <span>// Vecteurs</span>
+          <span>// Itération</span>
+          <span>// Règle locale</span>
+        </div>
+      </div>
+
+      <div class="pole-card pole-card--data">
+        <div class="pole-card__icon">📊</div>
+        <div class="pole-card__name" style="color:var(--pole-data)">Data & décision</div>
+        <div class="pole-card__phrase">Les décisions web reposent sur des modèles probabilistes.</div>
+        <div class="pole-card__math">
+          <span>// Fréquence vs probabilité</span>
+          <span>// Moyenne</span>
+          <span>// Simulation aléatoire</span>
+        </div>
+      </div>
+
+      <div class="pole-card pole-card--geo">
+        <div class="pole-card__icon">📐</div>
+        <div class="pole-card__name" style="color:var(--pole-geo)">Géométrie & espace</div>
+        <div class="pole-card__phrase">L'espace numérique est structuré par des transformations mathématiques.</div>
+        <div class="pole-card__math">
+          <span>// Coordonnées</span>
+          <span>// Distance</span>
+          <span>// Transformation</span>
+        </div>
+      </div>
+
+      <div class="pole-card pole-card--sec">
+        <div class="pole-card__icon">🔐</div>
+        <div class="pole-card__name" style="color:var(--pole-sec)">Sécurité & structure</div>
+        <div class="pole-card__phrase">La confiance numérique repose sur des propriétés mathématiques.</div>
+        <div class="pole-card__math">
+          <span>// Modulo</span>
+          <span>// Hash simple</span>
+          <span>// Graphe relationnel</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── NOYAU ──────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Tronc commun — 5 briques non négociables</div>
+    <div class="card-grid">
+      <div class="card concept-box" style="border-left-color:var(--cyan)">
+        <div class="concept-box__formula">f(x) = transformation</div>
+        <p>Une fonction ne calcule pas. Elle transforme.</p>
+      </div>
+      <div class="card concept-box" style="border-left-color:var(--pole-data)">
+        <div class="concept-box__formula">P = modèle d'incertitude</div>
+        <p>La probabilité stabilise le chaos en le modélisant.</p>
+      </div>
+      <div class="card concept-box" style="border-left-color:var(--pole-sim)">
+        <div class="concept-box__formula">v⃗ = direction + intensité</div>
+        <p>Un vecteur est un déplacement organisé.</p>
+      </div>
+      <div class="card concept-box" style="border-left-color:var(--pole-sec)">
+        <div class="concept-box__formula">G = nœuds + relations</div>
+        <p>Un graphe modélise toute relation : DOM, réseau, chemin.</p>
+      </div>
+      <div class="card concept-box" style="border-left-color:var(--pole-geo)">
+        <div class="concept-box__formula">Algo = traduction d'un modèle</div>
+        <p>Un algorithme applique une procédure issue d'un modèle mathématique.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · Bachelor 3 Développement Web · Laboratoire local</p>
+  </div>
+</footer>
+
+<script src="scripts/utils.js"></script>
+</body>
+</html>

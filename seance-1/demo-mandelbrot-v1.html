@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mandelbrot V1 — z = z² + c</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .demo-full {
+      display: flex; gap: 2rem; align-items: start;
+      padding: 2rem 0;
+    }
+    @media (max-width: 900px) { .demo-full { flex-direction: column; } }
+
+    .canvas-main {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+    }
+    #mbCanvas {
+      display: block; cursor: crosshair;
+    }
+    .canvas-overlay {
+      position: absolute; bottom: 1rem; left: 1rem;
+      font-family: var(--font-code); font-size: .72rem;
+      color: rgba(255,255,255,.5);
+      pointer-events: none;
+    }
+    .canvas-formula {
+      position: absolute; top: 1rem; right: 1rem;
+      font-family: var(--font-code); font-size: .9rem;
+      color: var(--cyan);
+      background: rgba(0,0,0,.7);
+      padding: .5rem 1rem; border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .sidebar {
+      width: 320px; min-width: 280px;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .sidebar { width: 100%; } }
+
+    .render-progress {
+      height: 2px; background: var(--border);
+      border-radius: 1px; overflow: hidden;
+    }
+    .render-progress__bar {
+      height: 100%; background: var(--cyan);
+      width: 0%; transition: width .05s linear;
+      box-shadow: 0 0 6px var(--cyan);
+    }
+    .iteration-display {
+      font-family: var(--font-code); font-size: .8rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="index.html">Séance 1</a></li>
+      <li><a href="demo-mandelbrot-v1.html" class="active">Mandelbrot V1</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container container--wide">
+  <div class="page-header">
+    <div class="page-header__meta">Démo choc · Séance 1 · 20 – 40 min</div>
+    <h1 class="page-header__title">Ensemble de Mandelbrot</h1>
+    <p class="page-header__subtitle">
+      Une formule de 12 caractères. Une infinité de complexité.
+    </p>
+  </div>
+
+  <div class="demo-full">
+    <!-- Canvas -->
+    <div class="canvas-main">
+      <canvas id="mbCanvas"></canvas>
+      <div class="canvas-overlay" id="coordDisplay"></div>
+      <div class="canvas-formula">z = z² + c</div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <!-- Concept -->
+      <div class="concept-box">
+        <div class="concept-box__formula">z<sub>n+1</sub> = z<sub>n</sub>² + c</div>
+        <p>
+          Pour chaque point <em>c</em> du plan complexe, on itère cette formule
+          en partant de z₀ = 0. Si la suite reste bornée → le point est dans l'ensemble.
+          Si elle diverge → il est dehors.
+        </p>
+      </div>
+
+      <!-- Progress -->
+      <div class="card" style="padding: 1rem 1.25rem">
+        <div style="display:flex; justify-content:space-between; margin-bottom:.5rem">
+          <span class="iteration-display" id="progressLabel">Rendu en cours…</span>
+          <span class="iteration-display" id="progressPct"></span>
+        </div>
+        <div class="render-progress">
+          <div class="render-progress__bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <!-- Iterations slider -->
+      <div class="card" style="padding:1rem 1.25rem; display:flex; flex-direction:column; gap:.75rem">
+        <div class="control-group">
+          <label>Itérations max <span class="val-display" id="iterVal"></span></label>
+          <input type="range" id="iterSlider" min="20" max="500" value="100" step="10">
+        </div>
+        <button id="renderBtn" class="code-toggle" style="align-self:flex-start; cursor:pointer">
+          ↻ Recalculer
+        </button>
+      </div>
+
+      <!-- Code panel -->
+      <div class="code-panel">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Code — version minimaliste</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="kw">const</span> maxIter = <span class="num">100</span>;
+
+<span class="kw">for</span> (<span class="kw">let</span> px = <span class="num">0</span>; px &lt; W; px++) {
+  <span class="kw">for</span> (<span class="kw">let</span> py = <span class="num">0</span>; py &lt; H; py++) {
+
+    <span class="cm">// Convertir pixel → plan complexe</span>
+    <span class="kw">const</span> cx = (px - W*<span class="num">0.7</span>) / (W*<span class="num">0.25</span>);
+    <span class="kw">const</span> cy = (py - H*<span class="num">0.5</span>) / (H*<span class="num">0.45</span>);
+
+    <span class="kw">let</span> zx = <span class="num">0</span>, zy = <span class="num">0</span>, i = <span class="num">0</span>;
+
+    <span class="cm">// z = z² + c</span>
+    <span class="kw">while</span> (zx*zx + zy*zy &lt; <span class="num">4</span> &amp;&amp; i &lt; maxIter) {
+      <span class="kw">const</span> tmp = zx*zx - zy*zy + cx;
+      zy = <span class="num">2</span>*zx*zy + cy;
+      zx = tmp;
+      i++;
+    }
+
+    <span class="cm">// Colorier selon la vitesse de divergence</span>
+    <span class="kw">const</span> t = i / maxIter;
+    ctx.fillStyle = i === maxIter
+      ? <span class="str">'#000000'</span>
+      : <span class="fn">colorize</span>(t);
+    ctx.<span class="fn">fillRect</span>(px, py, <span class="num">1</span>, <span class="num">1</span>);
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Stretch -->
+      <div class="accordion">
+        <button class="accordion__trigger" aria-expanded="false">
+          ✦ Aller plus loin
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <p style="font-size:.88rem; color:var(--text-mid); margin-bottom:.75rem">
+            Que se passe-t-il si on déplace le point de départ ?
+            C'est exactement ce que fait l'ensemble de <strong style="color:var(--cyan)">Julia</strong> :
+            au lieu de fixer z₀ = 0 et de faire varier c, on fixe c et on fait varier z₀.
+          </p>
+          <div class="formula">z₀ = pixel · c = constante choisie</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.75rem">
+            → Voir la démo <a href="demo-mandelbrot-v4.html">Mandelbrot V4</a> pour l'explorer interactivement.
+          </p>
+        </div>
+      </div>
+
+      <!-- Discussion -->
+      <div class="card">
+        <h4 style="margin-bottom:.6rem; color:var(--text)">💬 Questions de discussion</h4>
+        <ul class="steps">
+          <li data-n="Q1">Comment une formule aussi simple produit-elle ça ?</li>
+          <li data-n="Q2">Que représente la couleur d'un point ?</li>
+          <li data-n="Q3">Que se passe-t-il à la frontière de l'ensemble ?</li>
+          <li data-n="Q4">Pourquoi on s'arrête à <em>|z| > 2</em> ?</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · Séance 1 · Mandelbrot V1</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+  const canvas = document.getElementById('mbCanvas');
+  const ctx = canvas.getContext('2d');
+  const coordDisplay = document.getElementById('coordDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPct = document.getElementById('progressPct');
+  const iterSlider = document.getElementById('iterSlider');
+  const iterVal = document.getElementById('iterVal');
+  const renderBtn = document.getElementById('renderBtn');
+
+  let W = 800, H = 600;
+  let maxIter = 100;
+  let rendering = false;
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    W = wrap.clientWidth;
+    H = Math.round(W * 0.65);
+    canvas.width = W;
+    canvas.height = H;
+    render();
+  }
+
+  function colorize(t) {
+    const r = Math.floor(9  * (1-t) * t*t*t * 255);
+    const g = Math.floor(15 * (1-t)*(1-t) * t*t * 255);
+    const b = Math.floor(8.5 * (1-t)*(1-t)*(1-t) * t * 255 + t * 40);
+    return `rgb(${r},${Math.min(255,g+80)},${Math.min(255,b+180)})`;
+  }
+
+  function render() {
+    if (rendering) return;
+    rendering = true;
+    progressLabel.textContent = 'Rendu en cours…';
+
+    const imgData = ctx.createImageData(W, H);
+    const data = imgData.data;
+    let row = 0;
+
+    function renderChunk() {
+      const chunkH = 8;
+      const end = Math.min(row + chunkH, H);
+
+      for (let py = row; py < end; py++) {
+        for (let px = 0; px < W; px++) {
+          const cx = (px - W * 0.7) / (W * 0.25);
+          const cy = (py - H * 0.5) / (H * 0.45);
+          let zx = 0, zy = 0, i = 0;
+          while (zx*zx + zy*zy < 4 && i < maxIter) {
+            const tmp = zx*zx - zy*zy + cx;
+            zy = 2*zx*zy + cy;
+            zx = tmp;
+            i++;
+          }
+          const idx = (py * W + px) * 4;
+          if (i === maxIter) {
+            data[idx] = data[idx+1] = data[idx+2] = 0;
+          } else {
+            const t = i / maxIter;
+            const r = Math.floor(9  * (1-t) * t*t*t * 255);
+            const g = Math.min(255, Math.floor(15 * (1-t)*(1-t) * t*t * 255) + 80);
+            const b = Math.min(255, Math.floor(8.5 * (1-t)*(1-t)*(1-t)*t * 255) + 180);
+            data[idx]   = r;
+            data[idx+1] = g;
+            data[idx+2] = b;
+          }
+          data[idx+3] = 255;
+        }
+      }
+      row = end;
+
+      const pct = Math.round(row / H * 100);
+      progressBar.style.width = pct + '%';
+      progressPct.textContent = pct + '%';
+      ctx.putImageData(imgData, 0, 0);
+
+      if (row < H) {
+        requestAnimationFrame(renderChunk);
+      } else {
+        progressLabel.textContent = 'Rendu terminé';
+        rendering = false;
+      }
+    }
+    requestAnimationFrame(renderChunk);
+  }
+
+  // Controls
+  iterSlider.addEventListener('input', () => {
+    maxIter = parseInt(iterSlider.value);
+    iterVal.textContent = maxIter;
+  });
+  iterVal.textContent = maxIter;
+  iterSlider.value = maxIter;
+
+  renderBtn.addEventListener('click', () => {
+    rendering = false;
+    render();
+  });
+
+  // Mouse coords
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const cx = ((px / (rect.right - rect.left)) * W - W*0.7) / (W*0.25);
+    const cy = ((py / (rect.bottom - rect.top)) * H - H*0.5) / (H*0.45);
+    coordDisplay.textContent = `c = (${cx.toFixed(4)}, ${cy.toFixed(4)}i)`;
+  });
+
+  window.addEventListener('resize', () => {
+    rendering = false;
+    clearTimeout(window._resizeTimer);
+    window._resizeTimer = setTimeout(resize, 250);
+  });
+
+  resize();
+</script>
+</body>
+</html>

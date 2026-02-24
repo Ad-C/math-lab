@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini-lab 2 — Vecteurs visuels</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width:900px){ .main-grid { grid-template-columns:1fr; } }
+
+    .phase-tabs {
+      display: flex; gap: .4rem; margin-bottom: 1.25rem;
+    }
+    .phase-tab {
+      font-family: var(--font-code); font-size: .78rem;
+      padding: .4rem 1rem; border-radius: 7px;
+      border: 1px solid var(--border); cursor: pointer;
+      color: var(--text-dim); background: var(--bg-2);
+      transition: all .15s; letter-spacing: .04em;
+    }
+    .phase-tab:hover { border-color: var(--border-2); color: var(--text); }
+    .phase-tab.active { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0,229,212,.35); }
+
+    #vecCanvas { display:block; background:#060612; width:100%; cursor:crosshair; }
+
+    .vector-info {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: .5rem; padding: .85rem 1.25rem;
+      background: var(--bg-3); border-bottom: 1px solid var(--border);
+    }
+    .vi-item { display:flex; flex-direction:column; gap:.15rem; }
+    .vi-label { font-family:var(--font-code); font-size:.68rem; color:var(--text-dim); letter-spacing:.1em; text-transform:uppercase; }
+    .vi-val   { font-family:var(--font-code); font-size:.95rem; color:var(--cyan); }
+
+    .sidebar-stack { display:flex; flex-direction:column; gap:1rem; }
+
+    .analogy-card {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-left: 3px solid var(--pole-sim);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1rem 1.25rem;
+    }
+    .analogy-card h4 { color: var(--text); margin-bottom:.4rem; font-size:.95rem; }
+    .analogy-card p { font-size:.86rem; color:var(--text-dim); }
+    .analogy-row {
+      display: flex; align-items:center; gap:.6rem;
+      font-family: var(--font-code); font-size:.82rem;
+      margin: .4rem 0;
+    }
+    .analogy-row .arrow { color:var(--cyan); }
+    .analogy-row .bad  { color:var(--text-dim); text-decoration:line-through; }
+    .analogy-row .good { color:var(--text); }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand"><span class="site-nav__brand-dot"></span>Math Lab</div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="index.html">Séance 1</a></li>
+      <li><a href="lab-vecteurs.html" class="active">Lab Vecteurs</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div class="page-header__meta">Mini-lab 2 · Séance 1 · 90 – 120 min</div>
+    <h1 class="page-header__title">Vecteurs visuels</h1>
+    <p class="page-header__subtitle">
+      Un vecteur = direction + intensité. Plus puissant que deux coordonnées brutes.
+    </p>
+    <div class="flex gap-sm mt-md">
+      <span class="badge badge--sim">Simulation &amp; émergence</span>
+      <span class="badge badge--tronc">Tronc commun</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- Canvas -->
+    <div>
+      <div class="phase-tabs" id="phaseTabs">
+        <button class="phase-tab active" data-phase="0">Phase 1 — Un point</button>
+        <button class="phase-tab" data-phase="1">Phase 2 — Rebond</button>
+        <button class="phase-tab" data-phase="2">Phase 3 — Normalisé</button>
+        <button class="phase-tab" data-phase="3">Phase 4 — Boids</button>
+      </div>
+
+      <div class="canvas-wrap" style="border-radius:var(--radius-lg); overflow:hidden;">
+        <div class="controls" id="phaseControls">
+          <!-- populated by JS -->
+        </div>
+        <div class="vector-info" id="vecInfo">
+          <div class="vi-item"><span class="vi-label">Position</span><span class="vi-val" id="viPos">—</span></div>
+          <div class="vi-item"><span class="vi-label">Vélocité</span><span class="vi-val" id="viVel">—</span></div>
+          <div class="vi-item"><span class="vi-label">Norme</span>   <span class="vi-val" id="viNorm">—</span></div>
+          <div class="vi-item"><span class="vi-label">Direction</span><span class="vi-val" id="viDir">—</span></div>
+        </div>
+        <canvas id="vecCanvas" height="360"></canvas>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-stack">
+
+      <!-- Analogy -->
+      <div class="analogy-card">
+        <h4>🐦 Pourquoi un vecteur ?</h4>
+        <div class="analogy-row"><span class="bad">x += 3; y += 1;</span></div>
+        <div class="analogy-row"><span class="arrow">vs</span></div>
+        <div class="analogy-row"><span class="good">position += velocity;</span></div>
+        <p style="margin-top:.6rem">La deuxième version permet de changer la <em>logique</em> sans toucher le moteur. C'est la puissance du vecteur : on sépare <strong style="color:var(--text)">modèle</strong> et <strong style="color:var(--text)">implémentation</strong>.</p>
+      </div>
+
+      <!-- Concept box -->
+      <div class="concept-box">
+        <div class="concept-box__formula">v⃗ = { x: dx, y: dy }</div>
+        <p>La norme (intensité) : <code style="color:var(--cyan)">|v| = √(x²+y²)</code><br>
+        La direction : <code style="color:var(--cyan)">v̂ = v / |v|</code> — vecteur unitaire</p>
+      </div>
+
+      <!-- Phase descriptions -->
+      <div class="card" id="phaseDesc" style="padding:1.25rem">
+        <h4 style="color:var(--text); margin-bottom:.5rem" id="phaseTitle">Phase 1 — Un point</h4>
+        <p style="font-size:.88rem" id="phaseText">Un point avec une position et une vélocité. À chaque frame : position = position + vélocité. C'est tout.</p>
+      </div>
+
+      <!-- Code panel -->
+      <div class="code-panel" id="codePanel">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Code de la phase</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre id="codeContent"></pre>
+        </div>
+      </div>
+
+      <!-- Stretch -->
+      <div class="accordion">
+        <button class="accordion__trigger" aria-expanded="false">
+          ✦ Aller plus loin — Boids complets
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <p style="font-size:.88rem; color:var(--text-mid); margin-bottom:.75rem">
+            La simulation de la Phase 4 n'est pas encore un vrai système de boids.
+            Un boid complet a 3 règles locales :
+          </p>
+          <ul class="steps">
+            <li data-n="1">Séparation — éviter les voisins trop proches</li>
+            <li data-n="2">Alignement — s'aligner sur la vélocité moyenne</li>
+            <li data-n="3">Cohésion — aller vers le centre du groupe</li>
+          </ul>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.75rem">
+            Chaque règle est un vecteur. On les <strong style="color:var(--text)">additionne</strong> pour obtenir le comportement global. → Pôle Simulation &amp; émergence.
+          </p>
+        </div>
+      </div>
+
+      <!-- Discussion -->
+      <div class="card">
+        <h4 style="color:var(--text); margin-bottom:.6rem">💬 Questions de discussion</h4>
+        <ul class="steps">
+          <li data-n="Q1">Que se passe-t-il si on double vx et vy ?</li>
+          <li data-n="Q2">À quoi sert la normalisation ?</li>
+          <li data-n="Q3">Pourquoi les vecteurs sont-ils importants dans les jeux vidéo ?</li>
+          <li data-n="Q4">Comment coderiez-vous un "freinage" (décélération) ?</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container"><p>Math Lab · Séance 1 · Mini-lab Vecteurs</p></div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+  const canvas = document.getElementById('vecCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  let phase = 0;
+  let raf = null;
+
+  const PHASES = [
+    {
+      title: 'Phase 1 — Un point',
+      text: 'Un point avec position et vélocité. Chaque frame : position += vélocité. Observez le vecteur vitesse représenté par la flèche.',
+      controls: [],
+      code: `<span class="kw">let</span> position = {x: <span class="num">100</span>, y: <span class="num">200</span>};
+<span class="kw">let</span> velocity = {x: <span class="num">2</span>, y: <span class="num">1</span>};
+
+<span class="kw">function</span> <span class="fn">loop</span>() {
+  <span class="cm">// Mettre à jour la position</span>
+  position.x += velocity.x;
+  position.y += velocity.y;
+
+  <span class="cm">// Dessiner le point</span>
+  ctx.<span class="fn">arc</span>(position.x, position.y, <span class="num">10</span>, <span class="num">0</span>, Math.PI*<span class="num">2</span>);
+  ctx.<span class="fn">fill</span>();
+
+  <span class="fn">requestAnimationFrame</span>(loop);
+}`
+    },
+    {
+      title: 'Phase 2 — Rebond sur les bords',
+      text: 'On ajoute une règle simple : quand le point atteint un bord, on inverse la composante du vecteur vitesse correspondante.',
+      controls: [],
+      code: `<span class="cm">// Rebond sur les bords</span>
+<span class="kw">if</span> (pos.x &lt; <span class="num">0</span> || pos.x &gt; W) vel.x *= <span class="op">-1</span>;
+<span class="kw">if</span> (pos.y &lt; <span class="num">0</span> || pos.y &gt; H) vel.y *= <span class="op">-1</span>;
+
+<span class="cm">// C'est tout. Le vecteur "gère" la direction.</span>
+<span class="cm">// On ne change pas la logique de mouvement.</span>`
+    },
+    {
+      title: 'Phase 3 — Vecteur normalisé',
+      text: 'Même direction, intensité contrôlée. La normalisation sépare la direction (vecteur unitaire) de la vitesse (scalaire).',
+      controls: [{ id: 'speedSlider', label: 'Vitesse', type: 'range', min: 0.5, max: 10, step: 0.5, value: 3 }],
+      code: `<span class="cm">// Vecteur initial quelconque</span>
+<span class="kw">let</span> dir = {x: <span class="num">3</span>, y: <span class="num">1</span>};
+
+<span class="cm">// Normaliser (longueur = 1)</span>
+<span class="kw">const</span> len = <span class="fn">Math.sqrt</span>(dir.x*dir.x + dir.y*dir.y);
+<span class="kw">const</span> unitVec = {x: dir.x/len, y: dir.y/len};
+
+<span class="cm">// Appliquer la vitesse souhaitée</span>
+<span class="kw">const</span> speed = <span class="num">5</span>;
+<span class="kw">const</span> vel = {
+  x: unitVec.x * speed,
+  y: unitVec.y * speed
+};
+
+<span class="cm">// Même direction, vitesse maîtrisée ✓</span>`
+    },
+    {
+      title: 'Phase 4 — Mini-simulation (proto-boids)',
+      text: 'Plusieurs agents, chacun avec sa position et sa vélocité. Chaque agent suit une règle locale indépendante. Le comportement global émerge.',
+      controls: [{ id: 'agentCount', label: 'Agents', type: 'range', min: 5, max: 60, step: 5, value: 20 }],
+      code: `<span class="kw">const</span> agents = [];
+
+<span class="kw">for</span> (<span class="kw">let</span> i=<span class="num">0</span>; i&lt;N; i++) {
+  agents.<span class="fn">push</span>({
+    x: <span class="fn">Math.random</span>()*W,
+    y: <span class="fn">Math.random</span>()*H,
+    vx: (<span class="fn">Math.random</span>()<span class="op">-.5</span>)*<span class="num">2</span>,
+    vy: (<span class="fn">Math.random</span>()<span class="op">-.5</span>)*<span class="num">2</span>
+  });
+}
+
+<span class="cm">// Règle locale simple :</span>
+agents.<span class="fn">forEach</span>(a => {
+  a.x += a.vx;
+  a.y += a.vy;
+  <span class="kw">if</span> (a.x&lt;<span class="num">0</span>||a.x&gt;W) a.vx*=<span class="op">-1</span>;
+  <span class="kw">if</span> (a.y&lt;<span class="num">0</span>||a.y&gt;H) a.vy*=<span class="op">-1</span>;
+});`
+    }
+  ];
+
+  // State per phase
+  let p1 = { pos:{x:0,y:0}, vel:{x:2,y:1}, trail:[] };
+  let p2 = { pos:{x:0,y:0}, vel:{x:2.5,y:1.3}, trail:[] };
+  let p3 = { pos:{x:0,y:0}, vel:{x:0,y:0}, speed:3, trail:[] };
+  let p4 = { agents:[] };
+
+  function initPhase() {
+    if (raf) cancelAnimationFrame(raf);
+    getSize();
+
+    p1.pos = {x:W/2,y:H/2}; p1.vel = {x:2,y:1}; p1.trail = [];
+    p2.pos = {x:80,y:80};   p2.vel = {x:2.5,y:1.3}; p2.trail = [];
+    p3.pos = {x:W/2,y:H/2}; p3.trail = [];
+    const a = Math.atan2(1, 2);
+    p3.vel = {x: Math.cos(a)*p3.speed, y: Math.sin(a)*p3.speed};
+
+    const N = 20;
+    p4.agents = Array.from({length:N}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      vx: (Math.random()-.5)*2.5, vy: (Math.random()-.5)*2.5,
+      hue: Math.random()*60+160
+    }));
+
+    buildControls();
+    updatePhaseDesc();
+    document.getElementById('codeContent').innerHTML = PHASES[phase].code;
+    raf = requestAnimationFrame(loop);
+  }
+
+  function getSize() {
+    const wrap = canvas.parentElement;
+    W = wrap.clientWidth; H = 360;
+    canvas.width = W; canvas.height = H;
+  }
+
+  function buildControls() {
+    const cont = document.getElementById('phaseControls');
+    cont.innerHTML = '';
+    const cfg = PHASES[phase].controls;
+    if (cfg.length === 0) { cont.style.display = 'none'; return; }
+    cont.style.display = 'flex';
+    cfg.forEach(c => {
+      const group = document.createElement('div');
+      group.className = 'control-group';
+      const valId = c.id + 'Val';
+      group.innerHTML = `<label>${c.label} <span class="val-display" id="${valId}">${c.value}</span></label>
+        <input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}">`;
+      cont.appendChild(group);
+      group.querySelector('input').addEventListener('input', e => {
+        document.getElementById(valId).textContent = e.target.value;
+        if (c.id === 'speedSlider') {
+          p3.speed = parseFloat(e.target.value);
+          const a = Math.atan2(p3.vel.y, p3.vel.x);
+          p3.vel = {x: Math.cos(a)*p3.speed, y: Math.sin(a)*p3.speed};
+        }
+        if (c.id === 'agentCount') {
+          const N = parseInt(e.target.value);
+          while (p4.agents.length < N) p4.agents.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*2.5,vy:(Math.random()-.5)*2.5,hue:Math.random()*60+160});
+          while (p4.agents.length > N) p4.agents.pop();
+        }
+      });
+    });
+  }
+
+  function updatePhaseDesc() {
+    document.getElementById('phaseTitle').textContent = PHASES[phase].title;
+    document.getElementById('phaseText').textContent = PHASES[phase].text;
+  }
+
+  function drawArrow(x, y, vx, vy, color, scale=14) {
+    const ex = x + vx*scale, ey = y + vy*scale;
+    const angle = Math.atan2(vy, vx);
+    const len = 8;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - len*Math.cos(angle-0.4), ey - len*Math.sin(angle-0.4));
+    ctx.lineTo(ex - len*Math.cos(angle+0.4), ey - len*Math.sin(angle+0.4));
+    ctx.fill();
+  }
+
+  function updateInfoPanel(pos, vel) {
+    const norm = Math.sqrt(vel.x*vel.x + vel.y*vel.y);
+    const dir = norm > 0 ? { x: vel.x/norm, y: vel.y/norm } : {x:0,y:0};
+    document.getElementById('viPos').textContent  = `(${pos.x.toFixed(0)}, ${pos.y.toFixed(0)})`;
+    document.getElementById('viVel').textContent  = `(${vel.x.toFixed(2)}, ${vel.y.toFixed(2)})`;
+    document.getElementById('viNorm').textContent = norm.toFixed(3);
+    document.getElementById('viDir').textContent  = `(${dir.x.toFixed(2)}, ${dir.y.toFixed(2)})`;
+  }
+
+  function loop() {
+    ctx.fillStyle = 'rgba(6,6,18,.2)';
+    ctx.fillRect(0,0,W,H);
+
+    if (phase === 0) {
+      p1.trail.push({...p1.pos});
+      if (p1.trail.length > 80) p1.trail.shift();
+      p1.pos.x += p1.vel.x; p1.pos.y += p1.vel.y;
+      // no bounce — just wrap
+      if (p1.pos.x > W+20) p1.pos.x = -20;
+      if (p1.pos.y > H+20) p1.pos.y = -20;
+      if (p1.pos.x < -20) p1.pos.x = W+20;
+      if (p1.pos.y < -20) p1.pos.y = H+20;
+
+      // Trail
+      p1.trail.forEach((pt,i) => {
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,2,0,Math.PI*2);
+        ctx.fillStyle = `rgba(0,229,212,${i/p1.trail.length*0.4})`; ctx.fill();
+      });
+      // Arrow
+      drawArrow(p1.pos.x, p1.pos.y, p1.vel.x, p1.vel.y, '#f97316', 16);
+      // Dot
+      ctx.beginPath(); ctx.arc(p1.pos.x,p1.pos.y,10,0,Math.PI*2);
+      ctx.fillStyle='#00e5d4'; ctx.shadowBlur=15; ctx.shadowColor='#00e5d4'; ctx.fill(); ctx.shadowBlur=0;
+      updateInfoPanel(p1.pos, p1.vel);
+    }
+
+    if (phase === 1) {
+      p2.trail.push({...p2.pos});
+      if (p2.trail.length > 120) p2.trail.shift();
+      p2.pos.x += p2.vel.x; p2.pos.y += p2.vel.y;
+      if (p2.pos.x <= 12 || p2.pos.x >= W-12) { p2.vel.x *= -1; p2.pos.x = clamp(p2.pos.x,12,W-12); }
+      if (p2.pos.y <= 12 || p2.pos.y >= H-12) { p2.vel.y *= -1; p2.pos.y = clamp(p2.pos.y,12,H-12); }
+
+      // Walls
+      ctx.strokeStyle = '#1a1a3a'; ctx.lineWidth = 1;
+      ctx.strokeRect(0,0,W,H);
+
+      p2.trail.forEach((pt,i) => {
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,1.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(167,139,250,${i/p2.trail.length*0.5})`; ctx.fill();
+      });
+      drawArrow(p2.pos.x, p2.pos.y, p2.vel.x, p2.vel.y, '#f97316', 16);
+      ctx.beginPath(); ctx.arc(p2.pos.x,p2.pos.y,10,0,Math.PI*2);
+      ctx.fillStyle='#a78bfa'; ctx.shadowBlur=12; ctx.shadowColor='#a78bfa'; ctx.fill(); ctx.shadowBlur=0;
+      updateInfoPanel(p2.pos, p2.vel);
+    }
+
+    if (phase === 2) {
+      p3.trail.push({...p3.pos});
+      if (p3.trail.length > 120) p3.trail.shift();
+      p3.pos.x += p3.vel.x; p3.pos.y += p3.vel.y;
+      if (p3.pos.x <= 12 || p3.pos.x >= W-12) { p3.vel.x *= -1; p3.pos.x = clamp(p3.pos.x,12,W-12); }
+      if (p3.pos.y <= 12 || p3.pos.y >= H-12) { p3.vel.y *= -1; p3.pos.y = clamp(p3.pos.y,12,H-12); }
+
+      const norm = Math.sqrt(p3.vel.x*p3.vel.x + p3.vel.y*p3.vel.y);
+      p3.trail.forEach((pt,i) => {
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,1.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(16,185,129,${i/p3.trail.length*0.5})`; ctx.fill();
+      });
+      // Direction vector (unit)
+      const ux = p3.vel.x/norm, uy = p3.vel.y/norm;
+      drawArrow(p3.pos.x, p3.pos.y, ux, uy, '#10b981', 40);
+      // Speed indicator
+      ctx.font='11px IBM Plex Mono, monospace';
+      ctx.fillStyle='#10b981';
+      ctx.fillText(`|v| = ${norm.toFixed(2)}`, p3.pos.x+15, p3.pos.y-15);
+
+      ctx.beginPath(); ctx.arc(p3.pos.x,p3.pos.y,10,0,Math.PI*2);
+      ctx.fillStyle='#10b981'; ctx.shadowBlur=12; ctx.shadowColor='#10b981'; ctx.fill(); ctx.shadowBlur=0;
+      updateInfoPanel(p3.pos, p3.vel);
+    }
+
+    if (phase === 3) {
+      p4.agents.forEach(a => {
+        a.x += a.vx; a.y += a.vy;
+        if (a.x<10||a.x>W-10) a.vx*=-1;
+        if (a.y<10||a.y>H-10) a.vy*=-1;
+        a.x = clamp(a.x,10,W-10); a.y = clamp(a.y,10,H-10);
+
+        drawArrow(a.x, a.y, a.vx, a.vy, `hsla(${a.hue},80%,60%,.6)`, 10);
+        ctx.beginPath(); ctx.arc(a.x,a.y,5,0,Math.PI*2);
+        ctx.fillStyle = `hsl(${a.hue},80%,60%)`; ctx.fill();
+      });
+      if (p4.agents.length > 0) updateInfoPanel(p4.agents[0], {x:p4.agents[0].vx,y:p4.agents[0].vy});
+    }
+
+    raf = requestAnimationFrame(loop);
+  }
+
+  function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+  // Phase tabs
+  document.getElementById('phaseTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.phase-tab');
+    if (!btn) return;
+    document.querySelectorAll('.phase-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    phase = parseInt(btn.dataset.phase);
+    initPhase();
+  });
+
+  window.addEventListener('resize', () => {
+    clearTimeout(window._rt);
+    window._rt = setTimeout(initPhase, 250);
+  });
+
+  initPhase();
+</script>
+</body>
+</html>

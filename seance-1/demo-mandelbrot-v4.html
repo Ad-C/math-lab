@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mandelbrot V4 — Interactif avancé</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    body { overflow-x: hidden; }
+
+    .fractal-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      padding-bottom: 3rem;
+    }
+    @media (max-width: 960px) {
+      .fractal-layout { grid-template-columns: 1fr; }
+    }
+
+    .canvas-stack {
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .canvas-title {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--text-dim); letter-spacing: .1em;
+      text-transform: uppercase; margin-bottom: .4rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .canvas-title::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+    }
+
+    .fractal-canvas-wrap {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      cursor: crosshair;
+    }
+    #mbCanvas { display: block; width: 100%; }
+    #juliaCanvas { display: block; width: 100%; }
+
+    .canvas-badge {
+      position: absolute; top: .75rem; left: .75rem;
+      font-family: var(--font-code); font-size: .7rem;
+      color: var(--cyan); background: rgba(0,0,0,.75);
+      padding: .2rem .6rem; border-radius: 4px;
+      pointer-events: none; letter-spacing: .08em;
+    }
+    .c-indicator {
+      position: absolute; top: .75rem; right: .75rem;
+      font-family: var(--font-code); font-size: .72rem;
+      color: rgba(255,255,255,.6); background: rgba(0,0,0,.75);
+      padding: .2rem .6rem; border-radius: 4px;
+      pointer-events: none;
+    }
+    .crosshair {
+      position: absolute; pointer-events: none;
+      width: 14px; height: 14px;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    .crosshair::before, .crosshair::after {
+      content: ''; position: absolute; background: rgba(0,229,212,.8);
+    }
+    .crosshair::before { width: 1px; height: 14px; left: 50%; top: 0; }
+    .crosshair::after  { width: 14px; height: 1px; left: 0; top: 50%; }
+
+    /* Controls sidebar */
+    .ctrl-section {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: .75rem;
+    }
+    .ctrl-section__head {
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--border);
+      padding: .7rem 1rem;
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase;
+    }
+    .ctrl-section__body {
+      padding: 1rem;
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+    .palette-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: .4rem;
+    }
+    .palette-btn {
+      height: 28px; border-radius: 4px; border: 2px solid transparent;
+      cursor: pointer; transition: border-color .15s;
+    }
+    .palette-btn.active { border-color: var(--cyan); }
+    .palette-btn:hover { border-color: var(--border-2); }
+
+    .btn-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--font-code); font-size: .75rem;
+      padding: .35rem .85rem; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--border-2); color: var(--text-mid);
+      background: var(--bg-3); transition: all .15s;
+      letter-spacing: .05em;
+    }
+    .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn--primary {
+      background: var(--cyan-dim); color: var(--cyan);
+      border-color: rgba(0,229,212,.3);
+    }
+    .btn--primary:hover { background: rgba(0,229,212,.2); }
+
+    .info-box {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--text-dim); line-height: 1.6;
+      padding: .75rem; background: var(--bg-3);
+      border-radius: 6px; border: 1px solid var(--border);
+    }
+
+    .mini-render-bar {
+      height: 2px; background: var(--border); border-radius: 1px; overflow: hidden;
+    }
+    .mini-render-bar__fill {
+      height: 100%; background: var(--cyan); width: 0%;
+      transition: width .03s;
+    }
+
+    .zoom-info {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="index.html">Séance 1</a></li>
+      <li><a href="demo-mandelbrot-v1.html">Mandelbrot V1</a></li>
+      <li><a href="demo-mandelbrot-v4.html" class="active">Mandelbrot V4</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container container--wide">
+  <div class="page-header">
+    <div class="page-header__meta">Démo avancée · Séance 1</div>
+    <h1 class="page-header__title">Mandelbrot V4</h1>
+    <p class="page-header__subtitle">
+      Zoom · Palettes · Ensemble de Julia interactif — déplacez la souris sur Mandelbrot pour modifier le paramètre <em>c</em> de Julia en temps réel.
+    </p>
+  </div>
+
+  <div class="fractal-layout">
+
+    <!-- LEFT: canvases -->
+    <div class="canvas-stack">
+      <div>
+        <div class="canvas-title">Ensemble de Mandelbrot — cliquez pour zoomer · survol = Julia live</div>
+        <div class="fractal-canvas-wrap" id="mbWrap">
+          <canvas id="mbCanvas"></canvas>
+          <div class="canvas-badge">Mandelbrot · z = z² + c</div>
+          <div class="c-indicator" id="mbCoord">c = (0, 0)</div>
+          <div class="crosshair" id="crosshair"></div>
+        </div>
+      </div>
+      <div>
+        <div class="canvas-title">Ensemble de Julia — paramètre c issu du survol</div>
+        <div class="fractal-canvas-wrap" id="juliaWrap">
+          <canvas id="juliaCanvas"></canvas>
+          <div class="canvas-badge">Julia · z₀ = pixel</div>
+          <div class="c-indicator" id="juliaC">c = (−0.7, 0.27)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: controls -->
+    <div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-section__head">Palette de couleurs</div>
+        <div class="ctrl-section__body">
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-section__head">Itérations</div>
+        <div class="ctrl-section__body">
+          <div class="control-group">
+            <label>Max iterations <span class="val-display" id="iterDisplay">150</span></label>
+            <input type="range" id="iterSlider" min="30" max="800" value="150" step="10">
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-section__head">Navigation</div>
+        <div class="ctrl-section__body">
+          <div class="zoom-info" id="zoomInfo">Zoom: ×1.0 | Centre: (−0.5, 0)</div>
+          <div class="mini-render-bar">
+            <div class="mini-render-bar__fill" id="renderFill"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" id="zoomInBtn">+ Zoom ×2</button>
+            <button class="btn" id="zoomOutBtn">− Dézoom</button>
+            <button class="btn" id="resetBtn">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-section__head">Paramètre c de Julia (manuel)</div>
+        <div class="ctrl-section__body">
+          <div class="control-group">
+            <label>Re(c) <span class="val-display" id="crDisplay">-0.70</span></label>
+            <input type="range" id="crSlider" min="-2" max="2" value="-0.70" step="0.01">
+          </div>
+          <div class="control-group">
+            <label>Im(c) <span class="val-display" id="ciDisplay">0.27</span></label>
+            <input type="range" id="ciSlider" min="-2" max="2" value="0.27" step="0.01">
+          </div>
+          <button class="btn btn--primary" id="renderJuliaBtn">Afficher ce Julia</button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-section__head">Presets Julia remarquables</div>
+        <div class="ctrl-section__body">
+          <div class="btn-row" id="presetsRow"></div>
+        </div>
+      </div>
+
+      <div class="info-box mt-md">
+        <strong style="color:var(--cyan)">Mandelbrot</strong> — c varie, z₀ = 0<br>
+        <strong style="color:var(--pole-sim)">Julia</strong> — z₀ varie, c fixé<br><br>
+        Chaque point du plan Mandelbrot<br>
+        est le "germe" d'un ensemble de Julia unique.
+      </div>
+
+      <!-- Code panel -->
+      <div class="code-panel mt-md">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Différence Mandelbrot / Julia</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// MANDELBROT : on fait varier c</span>
+<span class="kw">function</span> <span class="fn">mandelbrot</span>(cx, cy) {
+  <span class="kw">let</span> zx = <span class="num">0</span>, zy = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; maxIter; i++) {
+    <span class="kw">if</span> (zx*zx+zy*zy &gt; <span class="num">4</span>) <span class="kw">return</span> i;
+    <span class="kw">const</span> t = zx*zx - zy*zy + cx;
+    zy = <span class="num">2</span>*zx*zy + cy;
+    zx = t;
+  }
+  <span class="kw">return</span> maxIter;
+}
+
+<span class="cm">// JULIA : on fait varier z₀</span>
+<span class="kw">function</span> <span class="fn">julia</span>(z0x, z0y, cr, ci) {
+  <span class="kw">let</span> zx = z0x, zy = z0y;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; maxIter; i++) {
+    <span class="kw">if</span> (zx*zx+zy*zy &gt; <span class="num">4</span>) <span class="kw">return</span> i;
+    <span class="kw">const</span> t = zx*zx - zy*zy + cr;
+    zy = <span class="num">2</span>*zx*zy + ci;
+    zx = t;
+  }
+  <span class="kw">return</span> maxIter;
+}</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container"><p>Math Lab · Séance 1 · Mandelbrot V4</p></div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ── CONFIG ──────────────────────────────────────────────────── */
+const PALETTES = [
+  { name: 'Cosmos',    fn: t => { const r=Math.floor(9*(1-t)*t*t*t*255); const g=Math.min(255,Math.floor(15*(1-t)*(1-t)*t*t*255)+80); const b=Math.min(255,Math.floor(8.5*(1-t)*(1-t)*(1-t)*t*255)+180); return [r,g,b]; }},
+  { name: 'Feu',       fn: t => [Math.floor(t*255*2.5),Math.floor(t*t*200),Math.floor(t*t*t*50)] },
+  { name: 'Forêt',     fn: t => [Math.floor(t*t*40),Math.floor(t*200+55),Math.floor(t*80)] },
+  { name: 'Électrique',fn: t => { const h=(t*300+180)%360; return hslToRgb(h,90,40+t*20); }},
+  { name: 'Neige',     fn: t => { const v=Math.floor((1-t*t)*255); return [v,v,Math.min(255,v+40)]; }},
+  { name: 'Or',        fn: t => [Math.floor(t*255),Math.floor(t*200+55),Math.floor((1-t)*80)] },
+  { name: 'Violet',    fn: t => { const h=(t*60+270)%360; return hslToRgb(h,80,30+t*30); }},
+  { name: 'Blanc/bleu',fn: t => [Math.floor(t*220),Math.floor(t*240),255] },
+];
+
+function hslToRgb(h,s,l) {
+  h/=360; s/=100; l/=100;
+  let r,g,b;
+  if(s===0){r=g=b=l;}else{
+    const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+    const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+    r=hue2rgb(p,q,h+1/3);g=hue2rgb(p,q,h);b=hue2rgb(p,q,h-1/3);
+  }
+  return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+}
+
+/* ── STATE ───────────────────────────────────────────────────── */
+let maxIter = 150;
+let paletteIdx = 0;
+let viewX = -0.5, viewY = 0, viewScale = 2.8; // horizontal span
+let juliaC = { r: -0.7, i: 0.27 };
+let mbRendering = false, juliaRendering = false;
+let mouseOnMb = false;
+
+/* ── CANVAS SETUP ─────────────────────────────────────────────── */
+const mbCanvas = document.getElementById('mbCanvas');
+const mbCtx = mbCanvas.getContext('2d');
+const juliaCanvas = document.getElementById('juliaCanvas');
+const juliaCtx = juliaCanvas.getContext('2d');
+const crosshair = document.getElementById('crosshair');
+const mbCoordEl = document.getElementById('mbCoord');
+const juliaCEl = document.getElementById('juliaC');
+const zoomInfoEl = document.getElementById('zoomInfo');
+const renderFill = document.getElementById('renderFill');
+
+function setMbSize() {
+  const wrap = document.getElementById('mbWrap');
+  const W = wrap.clientWidth;
+  const H = Math.round(W * 0.55);
+  mbCanvas.width = W; mbCanvas.height = H;
+}
+function setJuliaSize() {
+  const wrap = document.getElementById('juliaWrap');
+  const W = wrap.clientWidth;
+  const H = Math.round(W * 0.55);
+  juliaCanvas.width = W; juliaCanvas.height = H;
+}
+
+/* ── RENDER CORE ──────────────────────────────────────────────── */
+function iterMandelbrot(cx, cy) {
+  let zx=0, zy=0;
+  for(let i=0;i<maxIter;i++){
+    if(zx*zx+zy*zy>4) return i;
+    const t=zx*zx-zy*zy+cx; zy=2*zx*zy+cy; zx=t;
+  }
+  return maxIter;
+}
+
+function iterJulia(z0x, z0y) {
+  let zx=z0x, zy=z0y;
+  for(let i=0;i<maxIter;i++){
+    if(zx*zx+zy*zy>4) return i;
+    const t=zx*zx-zy*zy+juliaC.r; zy=2*zx*zy+juliaC.i; zx=t;
+  }
+  return maxIter;
+}
+
+function getColor(n, palette) {
+  if(n===maxIter) return [0,0,0];
+  const t = n/maxIter;
+  return PALETTES[palette].fn(t);
+}
+
+function renderFractal(canvas, ctx, iterFn, fillBar) {
+  const W=canvas.width, H=canvas.height;
+  const imgData = ctx.createImageData(W,H);
+  const data = imgData.data;
+  let row=0;
+
+  function chunk() {
+    const end=Math.min(row+6,H);
+    for(let py=row;py<end;py++){
+      for(let px=0;px<W;px++){
+        let cx, cy;
+        if(iterFn===iterMandelbrot){
+          cx = viewX + (px/W - 0.5) * viewScale;
+          cy = viewY + (py/H - 0.5) * viewScale*(H/W);
+        } else {
+          cx = (px/W - 0.5)*3.6;
+          cy = (py/H - 0.5)*3.6*(H/W);
+        }
+        const n = iterFn(cx,cy);
+        const [r,g,b] = getColor(n,paletteIdx);
+        const idx=(py*W+px)*4;
+        data[idx]=r; data[idx+1]=g; data[idx+2]=b; data[idx+3]=255;
+      }
+    }
+    row=end;
+    ctx.putImageData(imgData,0,0);
+    if(fillBar){ fillBar.style.width=(row/H*100)+'%'; }
+    if(row<H) requestAnimationFrame(chunk);
+    else if(fillBar) setTimeout(()=>{fillBar.style.width='0%'},500);
+  }
+  requestAnimationFrame(chunk);
+}
+
+function renderMandelbrot() { renderFractal(mbCanvas,mbCtx,iterMandelbrot,renderFill); }
+function renderJulia() { renderFractal(juliaCanvas,juliaCtx,iterJulia,null); }
+
+/* ── PALETTE BUTTONS ─────────────────────────────────────────── */
+const paletteGrid = document.getElementById('paletteGrid');
+PALETTES.forEach((p,i) => {
+  const btn = document.createElement('button');
+  btn.className = 'palette-btn' + (i===0?' active':'');
+  btn.title = p.name;
+  // preview gradient
+  const stops = [0,.25,.5,.75,1].map(t=>{const[r,g,b]=p.fn(t);return`rgb(${r},${g},${b})`;}).join(',');
+  btn.style.background = `linear-gradient(90deg,${stops})`;
+  btn.addEventListener('click',()=>{
+    paletteIdx=i;
+    document.querySelectorAll('.palette-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMandelbrot(); renderJulia();
+  });
+  paletteGrid.appendChild(btn);
+});
+
+/* ── CONTROLS ────────────────────────────────────────────────── */
+const iterSlider = document.getElementById('iterSlider');
+const iterDisplay = document.getElementById('iterDisplay');
+iterSlider.addEventListener('input',()=>{
+  maxIter=parseInt(iterSlider.value);
+  iterDisplay.textContent=maxIter;
+});
+
+document.getElementById('zoomInBtn').addEventListener('click',()=>{
+  viewScale*=0.5; renderMandelbrot(); updateZoomInfo();
+});
+document.getElementById('zoomOutBtn').addEventListener('click',()=>{
+  viewScale*=2; renderMandelbrot(); updateZoomInfo();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  viewX=-0.5; viewY=0; viewScale=2.8;
+  renderMandelbrot(); updateZoomInfo();
+});
+
+function updateZoomInfo(){
+  const z = (2.8/viewScale).toFixed(1);
+  zoomInfoEl.textContent=`Zoom: ×${z} | Centre: (${viewX.toFixed(3)}, ${viewY.toFixed(3)})`;
+}
+
+/* ── CLICK TO ZOOM ───────────────────────────────────────────── */
+mbCanvas.addEventListener('click', e => {
+  const rect=mbCanvas.getBoundingClientRect();
+  const px=(e.clientX-rect.left)/rect.width*mbCanvas.width;
+  const py=(e.clientY-rect.top)/rect.height*mbCanvas.height;
+  viewX += (px/mbCanvas.width - 0.5)*viewScale;
+  viewY += (py/mbCanvas.height - 0.5)*viewScale*(mbCanvas.height/mbCanvas.width);
+  viewScale*=0.45;
+  renderMandelbrot(); updateZoomInfo();
+});
+
+/* ── MOUSE HOVER → JULIA ─────────────────────────────────────── */
+let juliaThrottle=0;
+mbCanvas.addEventListener('mousemove', e => {
+  const rect=mbCanvas.getBoundingClientRect();
+  const px=(e.clientX-rect.left)/rect.width*mbCanvas.width;
+  const py=(e.clientY-rect.top)/rect.height*mbCanvas.height;
+  const cx=viewX+(px/mbCanvas.width-0.5)*viewScale;
+  const cy=viewY+(py/mbCanvas.height-0.5)*viewScale*(mbCanvas.height/mbCanvas.width);
+
+  mbCoordEl.textContent=`c = (${cx.toFixed(4)}, ${cy.toFixed(4)}i)`;
+
+  crosshair.style.display='block';
+  crosshair.style.left=(px*(rect.width/mbCanvas.width))+'px';
+  crosshair.style.top=(py*(rect.height/mbCanvas.height))+'px';
+
+  juliaC={r:cx, i:cy};
+  juliaCEl.textContent=`c = (${cx.toFixed(3)}, ${cy.toFixed(3)}i)`;
+  document.getElementById('crSlider').value=cx.toFixed(2);
+  document.getElementById('crDisplay').textContent=cx.toFixed(2);
+  document.getElementById('ciSlider').value=cy.toFixed(2);
+  document.getElementById('ciDisplay').textContent=cy.toFixed(2);
+
+  const now=Date.now();
+  if(now-juliaThrottle>80){
+    juliaThrottle=now;
+    renderJulia();
+  }
+});
+mbCanvas.addEventListener('mouseleave',()=>{ crosshair.style.display='none'; });
+
+/* ── MANUAL JULIA CONTROLS ───────────────────────────────────── */
+const crSlider=document.getElementById('crSlider');
+const ciSlider=document.getElementById('ciSlider');
+const crDisplay=document.getElementById('crDisplay');
+const ciDisplay=document.getElementById('ciDisplay');
+
+crSlider.addEventListener('input',()=>{ juliaC.r=parseFloat(crSlider.value); crDisplay.textContent=juliaC.r.toFixed(2); });
+ciSlider.addEventListener('input',()=>{ juliaC.i=parseFloat(ciSlider.value); ciDisplay.textContent=juliaC.i.toFixed(2); });
+document.getElementById('renderJuliaBtn').addEventListener('click', renderJulia);
+
+/* ── PRESETS ─────────────────────────────────────────────────── */
+const PRESETS=[
+  {label:'Spirale',   r:-0.7,    i:0.27},
+  {label:'Dendrite',  r:0,       i:1},
+  {label:'Île',       r:-0.12,   i:0.74},
+  {label:'Lapin',     r:-0.123,  i:0.745},
+  {label:'Double',    r:-0.75,   i:0.1},
+  {label:'Flocon',    r:-0.4,    i:0.6},
+];
+const presetsRow=document.getElementById('presetsRow');
+PRESETS.forEach(p=>{
+  const btn=document.createElement('button');
+  btn.className='btn';
+  btn.textContent=p.label;
+  btn.addEventListener('click',()=>{
+    juliaC={r:p.r,i:p.i};
+    crSlider.value=p.r; ciSlider.value=p.i;
+    crDisplay.textContent=p.r.toFixed(2); ciDisplay.textContent=p.i.toFixed(2);
+    juliaCEl.textContent=`c = (${p.r}, ${p.i}i)`;
+    renderJulia();
+  });
+  presetsRow.appendChild(btn);
+});
+
+/* ── INIT ────────────────────────────────────────────────────── */
+function init(){
+  setMbSize(); setJuliaSize();
+  renderMandelbrot(); renderJulia();
+  updateZoomInfo();
+}
+
+window.addEventListener('resize',()=>{
+  clearTimeout(window._rt);
+  window._rt=setTimeout(()=>{ setMbSize(); setJuliaSize(); renderMandelbrot(); renderJulia(); },300);
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini-lab 1 — Simulation probabiliste</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .lab-intro {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-left: 3px solid var(--pole-data);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.25rem 1.5rem; margin-bottom: 2rem;
+    }
+    .lab-intro h3 { color: var(--text); margin-bottom: .4rem; font-size:1rem; }
+    .lab-intro p { font-size: .9rem; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width:900px){ .main-grid { grid-template-columns:1fr; } }
+
+    #coinCanvas { display:block; background:#000; width:100%; border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+
+    .sim-controls {
+      display:flex; gap:.75rem; flex-wrap:wrap;
+      padding:1rem 1.25rem;
+      background:var(--bg-3);
+      border-bottom:1px solid var(--border);
+    }
+    .sim-btn {
+      font-family: var(--font-code); font-size:.78rem;
+      padding:.4rem 1rem; border-radius:7px; cursor:pointer;
+      border:1px solid var(--border-2); background:var(--bg-2);
+      color:var(--text-mid); transition:all .15s; letter-spacing:.05em;
+    }
+    .sim-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+    .sim-btn--go {
+      background:var(--cyan-dim); color:var(--cyan);
+      border-color:rgba(0,229,212,.3);
+    }
+    .sim-btn--go:hover { background:rgba(0,229,212,.2); }
+    .sim-btn--running { animation: pulse-border 1s ease-in-out infinite; }
+    @keyframes pulse-border {
+      0%,100%{ border-color:rgba(0,229,212,.3); }
+      50%    { border-color:var(--cyan); }
+    }
+
+    .convergence-label {
+      font-family:var(--font-code); font-size:.72rem;
+      color:var(--text-dim); letter-spacing:.1em;
+      padding:.5rem 1.25rem; background:var(--bg-3);
+      border-bottom:1px solid var(--border);
+    }
+
+    .sidebar-stack { display:flex; flex-direction:column; gap:1rem; }
+
+    .concept-step {
+      display:flex; gap:1rem; align-items:start;
+      padding:.9rem 1rem;
+      background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);
+    }
+    .concept-step__num {
+      font-family:var(--font-code); font-size:.72rem;
+      background:var(--cyan-dim); color:var(--cyan);
+      border-radius:4px; padding:.2rem .5rem;
+      min-width:2rem; text-align:center;
+    }
+    .concept-step__body { flex:1; }
+    .concept-step__body h4 { font-size:.9rem; color:var(--text); margin-bottom:.2rem; }
+    .concept-step__body p  { font-size:.83rem; color:var(--text-dim); }
+    .concept-step__code {
+      font-family:var(--font-code); font-size:.78rem;
+      color:var(--cyan); background:var(--bg-3);
+      border-radius:4px; padding:.2rem .5rem;
+      display:block; margin-top:.4rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand"><span class="site-nav__brand-dot"></span>Math Lab</div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="index.html">Séance 1</a></li>
+      <li><a href="lab-probabilites.html" class="active">Lab Probabilités</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div class="page-header__meta">Mini-lab 1 · Séance 1 · 40 – 70 min</div>
+    <h1 class="page-header__title">Simulation<br>probabiliste</h1>
+    <p class="page-header__subtitle">
+      Simuler 10 000 lancers de pièce. Observer la fréquence converger vers la probabilité.
+    </p>
+    <div class="flex gap-sm mt-md">
+      <span class="badge badge--data">Data &amp; décision</span>
+      <span class="badge badge--tronc">Tronc commun</span>
+    </div>
+  </div>
+
+  <div class="lab-intro">
+    <h3>🎯 Objectif</h3>
+    <p>Comprendre pourquoi <code style="color:var(--cyan)">Math.random()</code> seul ne suffit pas.
+    La probabilité n'est pas le hasard — c'est un <strong style="color:var(--text)">modèle</strong> qui donne un sens au hasard.</p>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- Canvas + controls -->
+    <div>
+      <div class="canvas-wrap" style="border-radius:var(--radius-lg); overflow:hidden;">
+        <div class="convergence-label" id="convLabel">Fréquence observée → probabilité théorique (0.5)</div>
+        <div class="sim-controls">
+          <button class="sim-btn sim-btn--go" id="btn10">Lancer 10</button>
+          <button class="sim-btn sim-btn--go" id="btn100">Lancer 100</button>
+          <button class="sim-btn sim-btn--go" id="btn1000">Lancer 1 000</button>
+          <button class="sim-btn sim-btn--go" id="btnAnim">▶ Animation 10k</button>
+          <button class="sim-btn" id="btnReset">↺ Reset</button>
+        </div>
+        <canvas id="coinCanvas" height="320"></canvas>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric__label">Lancers</span>
+            <span class="metric__value" id="metTotal">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Piles</span>
+            <span class="metric__value" id="metPiles">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Fréquence</span>
+            <span class="metric__value" id="metFreq">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Écart de la théorie</span>
+            <span class="metric__value" id="metEcart">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-stack">
+
+      <!-- Steps -->
+      <div class="card" style="padding:1.25rem">
+        <h4 style="margin-bottom:1rem; color:var(--text)">Progression pédagogique</h4>
+        <div style="display:flex; flex-direction:column; gap:.75rem">
+          <div class="concept-step">
+            <div class="concept-step__num">01</div>
+            <div class="concept-step__body">
+              <h4>Lancer 10 fois</h4>
+              <p>Le résultat est très variable. Pas de stabilité.</p>
+            </div>
+          </div>
+          <div class="concept-step">
+            <div class="concept-step__num">02</div>
+            <div class="concept-step__body">
+              <h4>Lancer 100 fois</h4>
+              <p>On commence à s'approcher de 50. Mais encore variable.</p>
+            </div>
+          </div>
+          <div class="concept-step">
+            <div class="concept-step__num">03</div>
+            <div class="concept-step__body">
+              <h4>Lancer 10 000 fois</h4>
+              <p>La fréquence converge. C'est ça la probabilité.</p>
+              <span class="concept-step__code">freq ≈ 0.5 = P(pile)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Concept -->
+      <div class="concept-box">
+        <div class="concept-box__formula">fréquence = succès / total</div>
+        <p>Quand le nombre d'essais augmente, la fréquence observée
+        se stabilise autour de la probabilité théorique.
+        C'est la <strong style="color:var(--text)">loi des grands nombres</strong>.</p>
+      </div>
+
+      <!-- Lien web -->
+      <div class="card" style="padding:1.25rem">
+        <h4 style="color:var(--text); margin-bottom:.6rem">🔗 Application web réelle</h4>
+        <p style="font-size:.88rem">Un test A/B, c'est exactement ça :<br>
+        <code style="color:var(--cyan); font-size:.82rem">P(clic | version A) vs P(clic | version B)</code></p>
+        <p style="font-size:.88rem; margin-top:.6rem">Le taux de conversion d'une page, la probabilité qu'un serveur réponde en moins de 200ms — même modèle.</p>
+      </div>
+
+      <!-- Code panel -->
+      <div class="code-panel">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Code — version minimale</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="kw">let</span> success = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="num">10000</span>; i++) {
+  <span class="kw">if</span> (<span class="fn">Math</span>.<span class="fn">random</span>() &lt; <span class="num">0.5</span>) success++;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(success);
+<span class="cm">// Proche de 5000, mais jamais exactement</span>
+
+<span class="cm">// Version visualisée :</span>
+<span class="kw">let</span> total = <span class="num">0</span>, piles = <span class="num">0</span>;
+
+<span class="kw">function</span> <span class="fn">step</span>() {
+  total++;
+  <span class="kw">if</span> (<span class="fn">Math</span>.<span class="fn">random</span>() &lt; <span class="num">0.5</span>) piles++;
+
+  <span class="kw">const</span> freq = piles / total;
+  <span class="cm">// Dessiner le point (total, freq)</span>
+  ctx.<span class="fn">fillRect</span>(total * scale, H - freq * H, <span class="num">2</span>, <span class="num">2</span>);
+}</pre>
+        </div>
+      </div>
+
+      <!-- Stretch -->
+      <div class="accordion">
+        <button class="accordion__trigger" aria-expanded="false">
+          ✦ Aller plus loin — Pièce biaisée
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <p style="font-size:.88rem; color:var(--text-mid); margin-bottom:.75rem">
+            Et si la pièce était biaisée — par exemple P(pile) = 0.7 ?
+            Modifie le code :
+          </p>
+          <div class="formula">if (Math.random() &lt; 0.7) piles++;</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.75rem">
+            Observe vers quelle valeur converge la fréquence.<br>
+            <strong style="color:var(--text)">Application :</strong> taux de clic sur une bannière.
+          </p>
+        </div>
+      </div>
+
+      <!-- Discussion -->
+      <div class="card">
+        <h4 style="color:var(--text); margin-bottom:.6rem">💬 Questions de discussion</h4>
+        <ul class="steps">
+          <li data-n="Q1">Pourquoi on se rapproche de 5000 mais jamais exactement ?</li>
+          <li data-n="Q2">Qu'est-ce qu'une fréquence ? Qu'est-ce qu'une probabilité ?</li>
+          <li data-n="Q3">Math.random() est-il vraiment aléatoire ?</li>
+          <li data-n="Q4">À partir de combien de lancers la courbe se stabilise-t-elle ?</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container"><p>Math Lab · Séance 1 · Mini-lab Probabilités</p></div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+  const canvas = document.getElementById('coinCanvas');
+  const ctx = canvas.getContext('2d');
+  const MAX_DISPLAY = 2000;
+
+  let total = 0, piles = 0;
+  let points = [];
+  let animFrame = null;
+  let animRunning = false;
+
+  function getSize() {
+    const wrap = canvas.parentElement;
+    canvas.width = wrap.clientWidth;
+    canvas.height = 320;
+  }
+
+  function updateMetrics() {
+    document.getElementById('metTotal').textContent = total;
+    document.getElementById('metPiles').textContent = piles;
+    const freq = total > 0 ? (piles / total) : null;
+    document.getElementById('metFreq').textContent = freq !== null ? freq.toFixed(4) : '—';
+    document.getElementById('metEcart').textContent = freq !== null ? ((freq - 0.5) >= 0 ? '+' : '') + (freq - 0.5).toFixed(4) : '—';
+  }
+
+  function drawAll() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#0a0a14';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(v => {
+      ctx.beginPath();
+      ctx.moveTo(0, H - v * H);
+      ctx.lineTo(W, H - v * H);
+      ctx.stroke();
+      ctx.fillStyle = '#2a2a4a';
+      ctx.font = '10px IBM Plex Mono, monospace';
+      ctx.fillText(v.toFixed(2), 4, H - v * H - 4);
+    });
+
+    // Theoretical line
+    ctx.strokeStyle = 'rgba(0,229,212,.2)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.5);
+    ctx.lineTo(W, H * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Plot points
+    if (points.length < 2) return;
+    const displayPoints = points.length > MAX_DISPLAY
+      ? points.filter((_, i) => i % Math.ceil(points.length / MAX_DISPLAY) === 0)
+      : points;
+
+    const xScale = W / Math.max(displayPoints[displayPoints.length - 1].n, 100);
+
+    ctx.strokeStyle = '#00e5d4';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    displayPoints.forEach((p, i) => {
+      const x = p.n * xScale;
+      const y = H - p.freq * H;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Current point dot
+    if (points.length > 0) {
+      const last = points[points.length - 1];
+      const x = Math.min(W - 6, last.n * xScale);
+      const y = H - last.freq * H;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#00e5d4';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#00e5d4';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // n label
+    ctx.fillStyle = '#3a3a6a';
+    ctx.font = '11px IBM Plex Mono, monospace';
+    ctx.fillText('n →', W - 30, H - 6);
+  }
+
+  function addLancers(n) {
+    for (let i = 0; i < n; i++) {
+      total++;
+      if (Math.random() < 0.5) piles++;
+      if (total % Math.max(1, Math.floor(n / 200)) === 0 || i === n - 1) {
+        points.push({ n: total, freq: piles / total });
+      }
+    }
+    updateMetrics();
+    drawAll();
+  }
+
+  function resetAll() {
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+    animRunning = false;
+    total = 0; piles = 0; points = [];
+    document.getElementById('btnAnim').textContent = '▶ Animation 10k';
+    updateMetrics();
+    drawAll();
+  }
+
+  function runAnimation() {
+    if (animRunning) {
+      cancelAnimationFrame(animFrame);
+      animRunning = false;
+      document.getElementById('btnAnim').textContent = '▶ Animation 10k';
+      return;
+    }
+    animRunning = true;
+    document.getElementById('btnAnim').textContent = '⏸ Pause';
+    const TARGET = Math.max(10000, total + 9000);
+
+    function step() {
+      if (!animRunning || total >= TARGET) {
+        animRunning = false;
+        document.getElementById('btnAnim').textContent = '▶ Animation 10k';
+        return;
+      }
+      addLancers(50);
+      animFrame = requestAnimationFrame(step);
+    }
+    animFrame = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btn10').addEventListener('click', () => addLancers(10));
+  document.getElementById('btn100').addEventListener('click', () => addLancers(100));
+  document.getElementById('btn1000').addEventListener('click', () => addLancers(1000));
+  document.getElementById('btnAnim').addEventListener('click', runAnimation);
+  document.getElementById('btnReset').addEventListener('click', resetAll);
+
+  getSize();
+  window.addEventListener('resize', () => { getSize(); drawAll(); });
+  drawAll();
+</script>
+</body>
+</html>
