@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Séance 2 — Structure, Graphe & Fondation Projet · Math Lab</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+
+<!-- ─── NAV ──────────────────────────────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="index.html" class="active">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ─── PAGE HEADER ───────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 2 · 3h30 · Structure, Graphe & Fondation Projet</div>
+    <h1 class="page-header__title">Structurer ce qu'on fait.</h1>
+    <p class="page-header__subtitle">
+      On passe de "c'est cool et intuitif" à "on comprend ce qu'on construit".
+      Deux nouvelles briques, un modèle qu'on écrit noir sur blanc, et un projet qui démarre pour de vrai.
+    </p>
+    <div class="flex flex-wrap gap-sm mt-md">
+      <span class="badge badge--tronc">Brique 4 — Graphe</span>
+      <span class="badge badge--tronc">Brique 5 — Algorithme</span>
+      <span class="badge badge--lab">Fondation projet</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── POSTURE ────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Posture cognitive de la séance</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="flex items-center gap-sm mb-sm">
+          <span class="badge badge--lab">01</span>
+          <h4>Structurer</h4>
+        </div>
+        <p>Relier les intuitions de la séance 1 à des concepts nommés : graphe, algorithme, modèle.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-sm mb-sm">
+          <span class="badge badge--lab">02</span>
+          <h4>Formaliser</h4>
+        </div>
+        <p>Écrire un modèle en une phrase. Dessiner un schéma. Distinguer modèle / structure / procédure.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-sm mb-sm">
+          <span class="badge badge--lab">03</span>
+          <h4>Fonder le projet</h4>
+        </div>
+        <p>Choisir un pôle, constituer les équipes, valider la phrase modèle avec l'enseignant.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TIMELINE ──────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Déroulé de la séance</div>
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div style="display: grid; grid-template-columns: 90px 1fr 160px; border-bottom: 1px solid var(--border); background: var(--bg-3); padding: .75rem 1.5rem; gap: 1rem;">
+        <span style="font-family: var(--font-code); font-size: .72rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase;">Durée</span>
+        <span style="font-family: var(--font-code); font-size: .72rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase;">Phase</span>
+        <span style="font-family: var(--font-code); font-size: .72rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase;">Intention</span>
+      </div>
+      <div id="timeline-rows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LABS ──────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Mini-labs interactifs</div>
+    <div class="card-grid--2 card-grid">
+
+      <a href="lab-graphe.html" class="card card--link" style="text-decoration: none;">
+        <div class="flex items-center gap-sm mb-sm">
+          <span class="badge badge--tronc">Brique 4</span>
+          <span class="badge badge--lab">40 min</span>
+        </div>
+        <h3 style="margin-bottom: .5rem;">Lab Graphe</h3>
+        <p style="margin-bottom: 1rem;">Rendre visible une structure relationnelle. Dessiner des nœuds, des connexions, et animer un parcours.</p>
+        <div class="concept-box" style="margin-top: 1rem;">
+          <div class="concept-box__formula">graphe = nœuds + relations</div>
+          <p style="font-size: .85rem;">DOM · Réseaux sociaux · Navigation · Dépendances npm</p>
+        </div>
+      </a>
+
+      <a href="lab-algorithme.html" class="card card--link" style="text-decoration: none;">
+        <div class="flex items-center gap-sm mb-sm">
+          <span class="badge badge--tronc">Brique 5</span>
+          <span class="badge badge--lab">25 min</span>
+        </div>
+        <h3 style="margin-bottom: .5rem;">Lab Algorithme — BFS</h3>
+        <p style="margin-bottom: 1rem;">Visualiser étape par étape comment un algorithme parcourt un graphe. La file d'attente rendue visible.</p>
+        <div class="concept-box" style="margin-top: 1rem;">
+          <div class="concept-box__formula">algorithme = modèle → procédure</div>
+          <p style="font-size: .85rem;">Parcours en largeur · Nœuds visités · File d'attente</p>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─── FONDATION PROJET ──────────────────────────────────────────────── -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Fondation projet — 1h30</div>
+
+    <!-- Étapes -->
+    <div class="card-grid--2 card-grid mb-md">
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Étapes obligatoires</h3>
+        <ul class="steps">
+          <li data-n="1">Constitution définitive des équipes (2–3 personnes)</li>
+          <li data-n="2">Choix du pôle parmi les 4 proposés</li>
+          <li data-n="3">Brainstorm guidé : trouver un cas concret web</li>
+          <li data-n="4">Rédiger la phrase modèle en une ligne</li>
+          <li data-n="5">Schéma mathématique au tableau</li>
+          <li data-n="6">Validation enseignant — obligatoire avant de coder</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Livrable fin de séance</h3>
+        <ul class="steps">
+          <li data-n="✓">Une phrase modèle provisoire, écrite noir sur blanc</li>
+          <li data-n="✓">Un schéma initial clair (papier ou tableau)</li>
+          <li data-n="✓">Une idée de visualisation interactive</li>
+          <li data-n="✓">Une hypothèse d'algorithme (même floue)</li>
+        </ul>
+        <div class="concept-box" style="margin-top: 1.25rem; border-left-color: var(--cyan);">
+          <p style="font-size: .85rem;"><strong style="color: var(--text);">Exemple de phrase modèle :</strong><br/>
+          "La fréquence d'apparition converge vers une probabilité à mesure que le nombre d'essais augmente."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 pôles -->
+    <div class="section-title">Choisir son pôle</div>
+    <div class="card-grid" id="poles-grid"></div>
+
+    <!-- Points de vigilance -->
+    <div class="accordion mt-lg">
+      <button class="accordion__trigger" aria-expanded="false">
+        ⚠ Points de vigilance enseignant
+        <span class="accordion__icon">▼</span>
+      </button>
+      <div class="accordion__body">
+        <ul class="steps" style="margin-top: .5rem;">
+          <li data-n="!">Interdire "on verra plus tard pour les maths" — le modèle s'écrit maintenant.</li>
+          <li data-n="!">Exiger la phrase modèle écrite noir sur blanc avant toute validation.</li>
+          <li data-n="!">Refuser les projets purement esthétiques sans ancrage mathématique.</li>
+          <li data-n="!">Encourager la simplicité maîtrisée plutôt que la complexité non comprise.</li>
+          <li data-n="!">Chaque groupe doit être en mesure de pointer où est "le modèle" dans son schéma.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · Bachelor 3 · École Decode · Séance 2 — Structure, Graphe & Fondation Projet</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+  // ─── Timeline data
+  const timeline = [
+    { dur: '15 min', phase: 'Réactivation',          intent: 'Relier séance 1',       accent: 'var(--cyan)' },
+    { dur: '35 min', phase: 'Brique 4 — Graphe',     intent: 'Nouvelle structure',     accent: 'var(--cyan)' },
+    { dur: '40 min', phase: 'Micro-lab Graphe',       intent: 'Visualiser relations',   accent: 'var(--pole-geo)' },
+    { dur: '25 min', phase: 'Brique 5 — Algorithme', intent: 'Procédure structurée',  accent: 'var(--cyan)' },
+    { dur: '1h30',   phase: 'Brainstorm & équipes',   intent: 'Fondation projet',       accent: 'var(--pole-data)' },
+  ];
+
+  const container = document.getElementById('timeline-rows');
+  timeline.forEach((row, i) => {
+    const el = document.createElement('div');
+    el.style.cssText = `display:grid;grid-template-columns:90px 1fr 160px;gap:1rem;padding:.85rem 1.5rem;align-items:center;${i < timeline.length-1 ? 'border-bottom:1px solid var(--border)' : ''}`;
+    el.innerHTML = `
+      <span style="font-family:var(--font-code);font-size:.82rem;color:var(--text-dim);">${row.dur}</span>
+      <span style="font-weight:500;color:var(--text);font-size:.92rem;">${row.phase}</span>
+      <span style="font-family:var(--font-code);font-size:.75rem;color:${row.accent};letter-spacing:.06em;">${row.intent}</span>
+    `;
+    container.appendChild(el);
+  });
+
+  // ─── Poles grid
+  const poles = [
+    { key: 'sim',  emoji: '🧪', label: 'Simulation & émergence',  desc: 'Des règles simples produisent des comportements complexes. Automates cellulaires, agents, émergence.',  color: 'var(--pole-sim)',  cls: 'badge--sim'  },
+    { key: 'data', emoji: '📊', label: 'Data & décision',          desc: 'Les décisions web reposent sur des modèles probabilistes. Recommandations, A/B testing, clustering.',  color: 'var(--pole-data)', cls: 'badge--data' },
+    { key: 'geo',  emoji: '📐', label: 'Géométrie & espace',       desc: 'L\'espace numérique est structuré par des transformations mathématiques. Canvas, WebGL, SVG.',  color: 'var(--pole-geo)',  cls: 'badge--geo'  },
+    { key: 'sec',  emoji: '🔐', label: 'Sécurité & structure',     desc: 'La confiance numérique repose sur des propriétés mathématiques. Hachage, modulo, chiffrement.',  color: 'var(--pole-sec)',  cls: 'badge--sec'  },
+  ];
+
+  const grid = document.getElementById('poles-grid');
+  poles.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card card--link';
+    card.style.borderLeftWidth = '3px';
+    card.style.borderLeftColor = p.color;
+    card.style.cursor = 'pointer';
+    card.innerHTML = `
+      <div class="flex items-center gap-sm mb-sm">
+        <span style="font-size:1.4rem;">${p.emoji}</span>
+        <span class="badge ${p.cls}">${p.key}</span>
+      </div>
+      <h4 style="color:${p.color};margin-bottom:.5rem;">${p.label}</h4>
+      <p style="font-size:.875rem;">${p.desc}</p>
+    `;
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#poles-grid .card').forEach(c => {
+        c.style.background = 'var(--bg-2)';
+        c.querySelector('h4').style.opacity = '1';
+      });
+      card.style.background = 'var(--bg-3)';
+    });
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Algorithme BFS — Séance 2 · Math Lab</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+
+<!-- ─── NAV ──────────────────────────────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="index.html" class="active">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ─── PAGE HEADER ───────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 2 · Brique 5 · 25 min</div>
+    <h1 class="page-header__title">Algorithme = modèle → procédure</h1>
+    <p class="page-header__subtitle">
+      Un algorithme n'est pas du code. C'est la traduction d'un modèle en une suite d'étapes.
+      Visualisons le BFS — Breadth-First Search — étape par étape.
+    </p>
+    <div class="flex flex-wrap gap-sm mt-md">
+      <span class="badge badge--tronc">Brique 5</span>
+      <span class="badge badge--lab">BFS — Parcours en largeur</span>
+      <span class="badge badge--data">File d'attente visible</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MAIN CONTENT ──────────────────────────────────────────────────── -->
+<div class="container--wide container">
+  <div class="section">
+
+    <!-- Three-column distinction -->
+    <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 1.5rem;">
+      <div class="card" style="border-left: 3px solid var(--pole-data);">
+        <h4 style="color: var(--pole-data); margin-bottom:.4rem;">① Le modèle</h4>
+        <p style="font-size:.85rem;">Un graphe = nœuds + relations. On cherche un chemin entre deux nœuds.</p>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--cyan);">
+        <h4 style="color: var(--cyan); margin-bottom:.4rem;">② L'algorithme</h4>
+        <p style="font-size:.85rem;">Explorer les nœuds par vagues successives, en gérant une file d'attente.</p>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--pole-geo);">
+        <h4 style="color: var(--pole-geo); margin-bottom:.4rem;">③ L'implémentation</h4>
+        <p style="font-size:.85rem;">Le code JS ci-dessous. La structure <code style="font-family:var(--font-code)">queue</code>, la boucle <code style="font-family:var(--font-code)">while</code>, le <code style="font-family:var(--font-code)">Set</code>.</p>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls" style="border-radius: var(--radius-lg) var(--radius-lg) 0 0; border: 1px solid var(--border); border-bottom: none;">
+      <div class="control-group">
+        <label>Graphe exemple</label>
+        <select id="bfs-preset">
+          <option value="default">Graphe par défaut</option>
+          <option value="social">Réseau social</option>
+          <option value="tree">Arbre</option>
+          <option value="labyrinth">Labyrinthe</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Nœud de départ</label>
+        <select id="start-node"></select>
+      </div>
+      <div class="control-group">
+        <label>Nœud cible</label>
+        <select id="target-node"></select>
+      </div>
+      <div class="control-group">
+        <label>Vitesse</label>
+        <input type="range" id="speed-range" min="200" max="1500" value="750" step="50" />
+        <span class="val-display" id="speed-display">750ms</span>
+      </div>
+    </div>
+
+    <!-- Lab layout -->
+    <div class="lab-layout" style="background: var(--bg-2); border: 1px solid var(--border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 1.5rem; gap: 2rem;">
+
+      <!-- Canvas + controls -->
+      <div>
+        <div class="canvas-wrap" style="aspect-ratio: 1 / 1;">
+          <canvas id="bfs-canvas"></canvas>
+          <div class="canvas-wrap__label">canvas · BFS animé</div>
+        </div>
+
+        <!-- Queue & visited display -->
+        <div style="margin-top: .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;">
+          <div style="background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem;">
+            <div style="font-family: var(--font-code); font-size: .7rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem;">File d'attente (queue)</div>
+            <div id="queue-display" style="font-family: var(--font-code); font-size: .85rem; color: #facc15; min-height: 1.4rem; word-break: break-all;">—</div>
+          </div>
+          <div style="background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem;">
+            <div style="font-family: var(--font-code); font-size: .7rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem;">Nœuds visités</div>
+            <div id="visited-display" style="font-family: var(--font-code); font-size: .85rem; color: var(--cyan); min-height: 1.4rem; word-break: break-all;">—</div>
+          </div>
+        </div>
+
+        <!-- Log console -->
+        <div style="margin-top: .75rem; background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem; max-height: 130px; overflow-y: auto;">
+          <div style="font-family: var(--font-code); font-size: .7rem; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem;">Journal du parcours</div>
+          <div id="bfs-log" style="font-family: var(--font-code); font-size: .78rem; color: var(--text-mid); line-height: 1.6;"></div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics" style="border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius);">
+          <div class="metric">
+            <span class="metric__label">Étape</span>
+            <span class="metric__value" id="m-step">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Nœud courant</span>
+            <span class="metric__value" id="m-current" style="font-size:.95rem;">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Chemin trouvé</span>
+            <span class="metric__value" id="m-found" style="font-size:.85rem;">—</span>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-wrap gap-sm mt-md">
+          <button id="btn-play" class="code-toggle" style="padding:.5rem 1.25rem;">▶ Lancer BFS</button>
+          <button id="btn-step" class="code-toggle" style="background: rgba(255,255,255,.06); color: var(--text-mid); border-color: var(--border);">⏭ Étape suivante</button>
+          <button id="btn-reset" class="code-toggle" style="background: rgba(255,255,255,.04); color: var(--text-dim); border-color: var(--border);">↺ Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="concept-box" style="margin-bottom: 1.25rem;">
+          <div class="concept-box__formula">BFS — Breadth-First Search</div>
+          <p>Explorer le graphe par <strong style="color:var(--text)">niveaux successifs</strong>. On visite d'abord tous les voisins directs, puis leurs voisins, etc.</p>
+        </div>
+
+        <div class="section-title">L'algorithme, étape par étape</div>
+        <ul class="steps mb-md">
+          <li data-n="1">Mettre le nœud de départ dans la <strong style="color: #facc15">file d'attente</strong>.</li>
+          <li data-n="2">Tant que la file n'est pas vide : extraire le premier nœud.</li>
+          <li data-n="3">Si c'est la cible → <strong style="color: var(--pole-geo)">trouvé !</strong> Sinon, marquer comme visité.</li>
+          <li data-n="4">Ajouter ses voisins non-visités à la file d'attente.</li>
+          <li data-n="5">Répéter depuis l'étape 2.</li>
+        </ul>
+
+        <!-- Code panel -->
+        <div class="code-panel mb-md">
+          <div class="code-panel__header">
+            <span class="code-panel__title">Implémentation JS</span>
+            <button class="code-toggle">+ Voir le code</button>
+          </div>
+          <div class="code-panel__body">
+<pre><span class="kw">function</span> <span class="fn">find</span>(start, target, graph) {
+  <span class="kw">let</span> visited <span class="op">=</span> <span class="kw">new</span> <span class="fn">Set</span>();
+  <span class="kw">let</span> queue <span class="op">=</span> [start];
+  <span class="kw">let</span> parent <span class="op">=</span> { [start]: <span class="kw">null</span> };
+
+  <span class="kw">while</span> (queue.length <span class="op">></span> <span class="num">0</span>) {
+    <span class="kw">let</span> current <span class="op">=</span> queue.<span class="fn">shift</span>(); <span class="cm">// Extraire premier</span>
+
+    <span class="kw">if</span> (current <span class="op">===</span> target) {
+      <span class="kw">return</span> <span class="fn">buildPath</span>(parent, target);
+    }
+
+    visited.<span class="fn">add</span>(current);
+
+    <span class="kw">for</span> (<span class="kw">let</span> neighbor <span class="kw">of</span> graph[current]) {
+      <span class="kw">if</span> (!visited.<span class="fn">has</span>(neighbor)) {
+        queue.<span class="fn">push</span>(neighbor);
+        parent[neighbor] <span class="op">=</span> current;
+      }
+    }
+  }
+  <span class="kw">return</span> <span class="kw">null</span>; <span class="cm">// Cible non trouvée</span>
+}</pre>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="section-title">Légende des couleurs</div>
+        <div style="display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.25rem;">
+          <div class="flex items-center gap-sm">
+            <div style="width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);flex-shrink:0;"></div>
+            <span style="font-size:.85rem;color:var(--text-mid);">Nœud <strong style="color:var(--text)">courant</strong> — en cours d'exploration</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <div style="width:14px;height:14px;border-radius:50%;background:#facc15;box-shadow:0 0 8px #facc15;flex-shrink:0;"></div>
+            <span style="font-size:.85rem;color:var(--text-mid);">Dans la <strong style="color:var(--text)">file d'attente</strong></span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <div style="width:14px;height:14px;border-radius:50%;background:rgba(0,229,212,.3);border:1.5px solid var(--cyan);flex-shrink:0;"></div>
+            <span style="font-size:.85rem;color:var(--text-mid);">Déjà <strong style="color:var(--text)">visité</strong></span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <div style="width:14px;height:14px;border-radius:50%;background:var(--pole-geo);box-shadow:0 0 8px var(--pole-geo);flex-shrink:0;"></div>
+            <span style="font-size:.85rem;color:var(--text-mid);"><strong style="color:var(--text)">Cible</strong></span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <div style="width:14px;height:14px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;flex-shrink:0;"></div>
+            <span style="font-size:.85rem;color:var(--text-mid);">Nœud de <strong style="color:var(--text)">départ</strong></span>
+          </div>
+        </div>
+
+        <!-- Discussion -->
+        <div class="section-title">Questions de discussion</div>
+        <ul class="steps mb-md">
+          <li data-n="Q1">Où est le <em>modèle</em> dans ce code ? (le graphe, les relations)</li>
+          <li data-n="Q2">Où est la <em>procédure</em> ? (la boucle while, le shift)</li>
+          <li data-n="Q3">Pourquoi utilise-t-on une <em>file</em> (FIFO) et pas une <em>pile</em> (LIFO) ?</li>
+          <li data-n="Q4">BFS garantit-il de trouver le chemin le plus court ? Pourquoi ?</li>
+        </ul>
+
+        <!-- Stretch -->
+        <div class="accordion">
+          <button class="accordion__trigger" aria-expanded="false">
+            ✦ Aller plus loin — Stretch
+            <span class="accordion__icon">▼</span>
+          </button>
+          <div class="accordion__body">
+            <p style="margin-bottom:.75rem;font-size:.88rem;">
+              Le BFS garantit le <strong style="color:var(--text)">chemin le plus court</strong> en nombre d'arêtes.
+              Quand la cible est trouvée, le chemin est reconstruit en remontant les <em>parents</em>.
+            </p>
+            <ul class="steps">
+              <li data-n="→">Observe le chemin surligné en vert quand la cible est atteinte.</li>
+              <li data-n="→">Change de graphe et observe comment la longueur du chemin varie.</li>
+              <li data-n="→">Compare avec DFS (Depth-First Search) : mêmes nœuds, ordre différent.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · Bachelor 3 · École Decode · Séance 2 — Brique 5 : Algorithme BFS</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  BFS LAB
+// ═══════════════════════════════════════════════════════════════════
+
+const { canvas, ctx, W, H } = setupCanvas('bfs-canvas', 500, 500);
+
+// ─── Presets ─────────────────────────────────────────────────────────
+const PRESETS = {
+  default: {
+    nodes: [
+      { id: 'A', x: 250, y: 60  },
+      { id: 'B', x: 130, y: 170 },
+      { id: 'C', x: 370, y: 170 },
+      { id: 'D', x:  60, y: 300 },
+      { id: 'E', x: 205, y: 300 },
+      { id: 'F', x: 300, y: 300 },
+      { id: 'G', x: 430, y: 300 },
+      { id: 'H', x: 140, y: 430 },
+      { id: 'I', x: 360, y: 430 },
+    ],
+    edges: [['A','B'],['A','C'],['B','D'],['B','E'],['C','F'],['C','G'],['D','H'],['E','H'],['F','I'],['G','I']],
+  },
+  social: {
+    nodes: [
+      { id: 'Alice', x: 250, y: 80  },
+      { id: 'Bob',   x: 120, y: 190 },
+      { id: 'Clara', x: 380, y: 190 },
+      { id: 'David', x:  70, y: 320 },
+      { id: 'Eve',   x: 210, y: 320 },
+      { id: 'Frank', x: 340, y: 320 },
+      { id: 'Gia',   x: 450, y: 320 },
+      { id: 'Hugo',  x: 250, y: 440 },
+    ],
+    edges: [['Alice','Bob'],['Alice','Clara'],['Bob','David'],['Bob','Eve'],['Clara','Frank'],['Clara','Gia'],['Eve','Hugo'],['Frank','Hugo']],
+  },
+  tree: {
+    nodes: [
+      { id: 'Root', x: 250, y:  50 },
+      { id: 'A',    x: 130, y: 160 },
+      { id: 'B',    x: 370, y: 160 },
+      { id: 'C',    x:  60, y: 280 },
+      { id: 'D',    x: 200, y: 280 },
+      { id: 'E',    x: 300, y: 280 },
+      { id: 'F',    x: 440, y: 280 },
+      { id: 'G',    x: 130, y: 410 },
+      { id: 'H',    x: 370, y: 410 },
+    ],
+    edges: [['Root','A'],['Root','B'],['A','C'],['A','D'],['B','E'],['B','F'],['C','G'],['F','H']],
+  },
+  labyrinth: {
+    nodes: [
+      { id: 'S',  x:  70, y:  70 },
+      { id: 'N1', x: 200, y:  70 },
+      { id: 'N2', x: 350, y:  70 },
+      { id: 'N3', x: 440, y:  70 },
+      { id: 'N4', x:  70, y: 200 },
+      { id: 'N5', x: 200, y: 200 },
+      { id: 'N6', x: 350, y: 200 },
+      { id: 'N7', x:  70, y: 350 },
+      { id: 'N8', x: 200, y: 350 },
+      { id: 'N9', x: 440, y: 350 },
+      { id: 'T',  x: 440, y: 440 },
+    ],
+    edges: [['S','N1'],['N1','N2'],['N2','N3'],['S','N4'],['N4','N5'],['N5','N6'],['N6','N3'],['N4','N7'],['N7','N8'],['N8','N5'],['N6','N9'],['N9','T'],['N3','N9']],
+  },
+};
+
+// ─── State ───────────────────────────────────────────────────────────
+let nodes = [];
+let edges = [];
+let adjacency = {};
+let startNode = 'A';
+let targetNode = 'I';
+
+// BFS runtime
+let bfsQueue    = [];
+let bfsVisited  = new Set();
+let bfsParent   = {};
+let bfsCurrent  = null;
+let bfsPath     = null;
+let bfsFound    = false;
+let bfsRunning  = false;
+let bfsTimer    = null;
+let step        = 0;
+
+function buildAdj() {
+  adjacency = {};
+  nodes.forEach(n => { adjacency[n.id] = []; });
+  edges.forEach(([a, b]) => {
+    adjacency[a].push(b);
+    adjacency[b].push(a); // undirected for BFS lab
+  });
+}
+
+function loadPreset(key) {
+  resetBFS();
+  const p = PRESETS[key];
+  nodes = p.nodes.map(n => ({ ...n }));
+  edges = p.edges.map(e => [...e]);
+  buildAdj();
+  populateSelects();
+  draw();
+}
+
+function populateSelects() {
+  const ids = nodes.map(n => n.id);
+  ['start-node', 'target-node'].forEach((selId, idx) => {
+    const sel = document.getElementById(selId);
+    sel.innerHTML = ids.map(id => `<option value="${id}">${id}</option>`).join('');
+    sel.value = idx === 0 ? ids[0] : ids[ids.length - 1];
+  });
+  startNode  = document.getElementById('start-node').value;
+  targetNode = document.getElementById('target-node').value;
+}
+
+// ─── BFS logic ───────────────────────────────────────────────────────
+function initBFS() {
+  bfsQueue   = [startNode];
+  bfsVisited = new Set();
+  bfsParent  = { [startNode]: null };
+  bfsCurrent = null;
+  bfsPath    = null;
+  bfsFound   = false;
+  step       = 0;
+  clearLog();
+  log(`Départ depuis <strong style="color:var(--pole-sim)">${startNode}</strong>, cible : <strong style="color:var(--pole-geo)">${targetNode}</strong>`);
+  log(`File initiale : [${startNode}]`);
+  updateUI();
+}
+
+function stepBFS() {
+  if (bfsFound || bfsQueue.length === 0) {
+    if (!bfsFound) log('❌ Cible non trouvée — file vide.');
+    stopBFS();
+    return;
+  }
+
+  bfsCurrent = bfsQueue.shift();
+  step++;
+
+  if (bfsCurrent === targetNode) {
+    bfsFound = true;
+    bfsVisited.add(bfsCurrent);
+    bfsPath = buildPath(bfsParent, targetNode);
+    log(`✅ Cible <strong style="color:var(--pole-geo)">${targetNode}</strong> trouvée à l'étape ${step} ! Chemin : ${bfsPath.join(' → ')}`);
+    stopBFS();
+    updateUI(); draw(); return;
+  }
+
+  bfsVisited.add(bfsCurrent);
+  const neighbors = adjacency[bfsCurrent] || [];
+  const newNeighbors = [];
+
+  neighbors.forEach(nb => {
+    if (!bfsVisited.has(nb) && !bfsQueue.includes(nb)) {
+      bfsQueue.push(nb);
+      bfsParent[nb] = bfsCurrent;
+      newNeighbors.push(nb);
+    }
+  });
+
+  log(`[${step}] Visite <strong style="color:var(--cyan)">${bfsCurrent}</strong> → voisins ajoutés : [${newNeighbors.join(', ') || '—'}] · file : [${bfsQueue.join(', ')}]`);
+  updateUI(); draw();
+}
+
+function buildPath(parent, target) {
+  const path = [];
+  let cur = target;
+  while (cur !== null) { path.unshift(cur); cur = parent[cur]; }
+  return path;
+}
+
+function startBFS() {
+  if (bfsRunning) return;
+  initBFS();
+  bfsRunning = true;
+  const speed = parseInt(document.getElementById('speed-range').value);
+  bfsTimer = setInterval(() => { stepBFS(); if (!bfsRunning) clearInterval(bfsTimer); }, speed);
+}
+
+function stopBFS() {
+  bfsRunning = false;
+  if (bfsTimer) clearInterval(bfsTimer);
+  bfsTimer = null;
+}
+
+function resetBFS() {
+  stopBFS();
+  bfsQueue = []; bfsVisited = new Set(); bfsParent = {};
+  bfsCurrent = null; bfsPath = null; bfsFound = false; step = 0;
+  clearLog();
+  updateUI(); draw();
+}
+
+// ─── Log ─────────────────────────────────────────────────────────────
+function log(msg) {
+  const el = document.getElementById('bfs-log');
+  el.innerHTML += `<div>${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+function clearLog() { document.getElementById('bfs-log').innerHTML = ''; }
+
+function updateUI() {
+  document.getElementById('m-step').textContent    = step;
+  document.getElementById('m-current').textContent = bfsCurrent || '—';
+  document.getElementById('m-found').textContent   = bfsFound ? '✓ ' + bfsPath.join('→') : (step > 0 ? 'Non encore…' : '—');
+  document.getElementById('queue-display').textContent   = bfsQueue.length ? bfsQueue.join(' → ') : '(vide)';
+  document.getElementById('visited-display').textContent = bfsVisited.size ? [...bfsVisited].join(', ') : '(aucun)';
+}
+
+// ─── Draw ─────────────────────────────────────────────────────────────
+const NODE_R = 24;
+const PATH_COLOR = '#10b981';
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Edges
+  edges.forEach(([a, b]) => {
+    const na = nodes.find(n => n.id === a);
+    const nb = nodes.find(n => n.id === b);
+    if (!na || !nb) return;
+
+    let color = 'rgba(255,255,255,0.1)';
+    let width  = 1.5;
+
+    // Highlight path
+    if (bfsPath) {
+      const pi = bfsPath.indexOf(a);
+      const pj = bfsPath.indexOf(b);
+      if (Math.abs(pi - pj) === 1) { color = PATH_COLOR; width = 3; }
+    }
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth   = width;
+    ctx.beginPath();
+    ctx.moveTo(na.x, na.y);
+    ctx.lineTo(nb.x, nb.y);
+    ctx.stroke();
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    const isStart   = n.id === startNode;
+    const isTarget  = n.id === targetNode;
+    const isCurrent = n.id === bfsCurrent;
+    const isQueue   = bfsQueue.includes(n.id);
+    const isVisited = bfsVisited.has(n.id);
+    const isOnPath  = bfsPath && bfsPath.includes(n.id);
+
+    let fill   = 'rgba(13,13,26,0.9)';
+    let stroke = 'rgba(255,255,255,0.2)';
+    let glow   = 0;
+    let lw     = 1.5;
+
+    if (isOnPath && bfsFound)      { fill = 'rgba(16,185,129,.2)'; stroke = PATH_COLOR; glow = 14; lw = 2.5; }
+    if (isStart)                   { stroke = '#f97316'; glow = 12; lw = 2; }
+    if (isTarget && !bfsFound)     { stroke = '#10b981'; glow = 12; lw = 2; }
+    if (isVisited && !isOnPath)    { fill = 'rgba(0,229,212,.1)'; stroke = 'rgba(0,229,212,.5)'; }
+    if (isQueue && !isVisited)     { stroke = '#facc15'; glow = 8; }
+    if (isCurrent)                 { fill = 'rgba(0,229,212,.25)'; stroke = '#00e5d4'; glow = 20; lw = 2.5; }
+    if (isTarget && bfsFound)      { fill = 'rgba(16,185,129,.35)'; stroke = PATH_COLOR; glow = 24; lw = 3; }
+
+    ctx.shadowColor = stroke;
+    ctx.shadowBlur  = glow;
+    ctx.fillStyle   = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth   = lw;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, NODE_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Label
+    const label = n.id;
+    ctx.fillStyle = isCurrent ? '#ffffff' : (isVisited || isOnPath ? '#dde1f0' : '#9fa3c0');
+    ctx.font = `500 ${Math.min(12, 180 / (label.length + 1))}px IBM Plex Mono`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label.length > 7 ? label.slice(0, 6) + '…' : label, n.x, n.y);
+
+    // Step badge
+    if (isStart) { badge(n.x + NODE_R - 4, n.y - NODE_R + 4, 'S', '#f97316'); }
+    if (isTarget) { badge(n.x + NODE_R - 4, n.y - NODE_R + 4, 'T', '#10b981'); }
+  });
+}
+
+function badge(x, y, label, color) {
+  ctx.fillStyle = color;
+  ctx.shadowColor = color; ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.arc(x, y, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 9px IBM Plex Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y);
+}
+
+// ─── Event listeners ─────────────────────────────────────────────────
+document.getElementById('bfs-preset').addEventListener('change', e => loadPreset(e.target.value));
+
+document.getElementById('start-node').addEventListener('change', e => {
+  startNode = e.target.value; resetBFS();
+});
+document.getElementById('target-node').addEventListener('change', e => {
+  targetNode = e.target.value; resetBFS();
+});
+
+document.getElementById('speed-range').addEventListener('input', e => {
+  document.getElementById('speed-display').textContent = e.target.value + 'ms';
+  if (bfsRunning) { stopBFS(); startBFS(); }
+});
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (bfsRunning) return;
+  resetBFS();
+  startBFS();
+});
+
+document.getElementById('btn-step').addEventListener('click', () => {
+  if (bfsRunning) { stopBFS(); return; }
+  if (step === 0) initBFS();
+  stepBFS();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  loadPreset(document.getElementById('bfs-preset').value);
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────
+loadPreset('default');
+</script>
+</body>
+</html>
