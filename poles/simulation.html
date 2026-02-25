@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation & émergence — Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    .pole-accent          { color: var(--pole-sim); }
+    .border-pole          { border-color: var(--pole-sim) !important; }
+    .concept-box.pole     { border-left-color: var(--pole-sim); }
+    .section-title.pole   { color: var(--pole-sim); }
+    .hero-glow {
+      position: absolute; top: -120px; right: -80px;
+      width: 560px; height: 560px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(249,115,22,.12) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .badge--hors {
+      background: rgba(239,68,68,.12); color: #f87171;
+      border: 1px solid rgba(239,68,68,.3);
+      font-family: var(--font-code); font-size: .72rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .3rem .65rem; border-radius: 20px;
+      font-weight: 500; display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .stars { color: var(--pole-sim); letter-spacing: .1em; font-size: .9rem; }
+    .stars-dim { color: var(--border-2); }
+    .profile-list { list-style: none; display: flex; flex-direction: column; gap: .65rem; }
+    .profile-list li {
+      display: flex; gap: .75rem; align-items: flex-start;
+      font-size: .92rem; color: var(--text-mid);
+    }
+    .profile-list li::before {
+      content: '→'; font-family: var(--font-code); color: var(--pole-sim);
+      flex-shrink: 0; margin-top: .05rem;
+    }
+    .project-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+      margin-bottom: .85rem;
+    }
+    .project-title { font-size: 1.05rem; color: var(--text); font-family: var(--font-head); font-weight: 600; }
+    .project-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .demo-canvas-wrap {
+      background: #050510; border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden; position: relative;
+    }
+    .demo-canvas-wrap canvas { display: block; }
+    .demo-controls {
+      display: flex; gap: .75rem; flex-wrap: wrap;
+      padding: .75rem 1rem; background: var(--bg-3);
+      border-top: 1px solid var(--border); align-items: center;
+    }
+    .demo-btn {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--pole-sim); background: rgba(249,115,22,.1);
+      border: 1px solid rgba(249,115,22,.3);
+      padding: .3rem .8rem; border-radius: 6px;
+      cursor: pointer; transition: background .2s; letter-spacing: .05em;
+    }
+    .demo-btn:hover { background: rgba(249,115,22,.2); }
+    .notions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+    .challenges { font-size: .85rem; color: var(--text-dim); margin-top: .6rem; }
+    .challenges li { margin-bottom: .25rem; padding-left: 1em; position: relative; }
+    .challenges li::before { content: '·'; position: absolute; left: 0; color: var(--pole-sim); }
+    .stat-bar { display: flex; gap: 2rem; flex-wrap: wrap; margin: .5rem 0; }
+    .stat-item { display: flex; flex-direction: column; gap: .2rem; }
+    .stat-label {
+      font-family: var(--font-code); font-size: .68rem;
+      color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em;
+    }
+    .brique-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; }
+    .brique-card {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .85rem 1rem;
+    }
+    .brique-card__name {
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--pole-sim); letter-spacing: .08em; margin-bottom: .35rem;
+    }
+    .brique-card__formula { font-family: var(--font-code); font-size: .9rem; color: var(--cyan); }
+    .brique-card p { font-size: .82rem; margin-top: .3rem; }
+    .warn-box {
+      background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.2);
+      border-left: 3px solid #f87171;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: .9rem 1.2rem; margin-top: .75rem;
+      font-size: .88rem; color: var(--text-mid);
+    }
+    .warn-box strong { color: #f87171; }
+    .recall-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: .75rem; margin-top: 1.25rem;
+    }
+    .recall-item {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .75rem 1rem;
+      font-family: var(--font-code); font-size: .8rem; color: var(--text-mid);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .recall-item::before { content: '✔'; color: var(--pole-sim); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header" style="position:relative; overflow:hidden;">
+  <div class="hero-glow"></div>
+  <div class="container" style="position:relative; z-index:1;">
+    <div class="page-header__meta">Pôle · Projets fil rouge</div>
+    <h1 class="page-header__title" style="color: var(--pole-sim);">Simulation &amp; émergence</h1>
+    <p class="page-header__subtitle" style="font-size:1.2rem; color: var(--text); margin-top:.75rem; max-width:680px;">
+      Des règles simples produisent des comportements complexes.
+    </p>
+    <div class="notions" style="margin-top: 1.25rem;">
+      <span class="badge badge--sim">🔢 Vecteurs</span>
+      <span class="badge badge--sim">📏 Distance euclidienne</span>
+      <span class="badge badge--sim">⬆ Normalisation</span>
+      <span class="badge badge--sim">⏱ Itération temporelle</span>
+      <span class="badge badge--sim">∑ Moyenne vectorielle</span>
+      <span class="badge badge--sim">⚡ États dynamiques</span>
+    </div>
+    <div class="stat-bar" style="margin-top:1.25rem;">
+      <div class="stat-item">
+        <span class="stat-label">Difficulté moyenne</span>
+        <span class="stars">★★<span class="stars-dim">★</span></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Potentiel visuel</span>
+        <span class="stars">★★★★</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Projets disponibles</span>
+        <span style="font-family:var(--font-code); font-size:1.25rem; color:var(--pole-sim);">5</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <p class="section-title">Ce pôle est fait pour toi si…</p>
+    <div class="card">
+      <ul class="profile-list">
+        <li>Tu as joué à des jeux comme Civilization, SimCity ou des simulations de vie et tu t'es demandé <em>comment ça marche sous le capot.</em></li>
+        <li>Tu es fasciné par les murmures d'étourneaux, les bancs de poissons ou les fourmis — des milliers d'individus qui semblent penser ensemble.</li>
+        <li>Tu veux que ton portfolio montre quelque chose qui bouge, qui vit, qui surprend — pas juste un formulaire ou une liste.</li>
+        <li>Tu aimes l'idée qu'une seule règle appliquée 10 000 fois peut créer quelque chose d'imprévisible et de beau.</li>
+        <li>Tu veux comprendre concrètement à quoi servent les vecteurs — et voir leur effet à l'écran en temps réel.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="section-title">Briques mathématiques mobilisées</p>
+    <div class="brique-row">
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 1 — Fonction</div>
+        <div class="brique-card__formula">f(x) = y</div>
+        <p>Chaque agent applique une règle à son état pour calculer son prochain état.</p>
+      </div>
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 2 — Probabilité</div>
+        <div class="brique-card__formula">P(contagion) = β</div>
+        <p>La transmission dans une simulation S/I/R est une probabilité conditionnelle à la distance.</p>
+      </div>
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 3 — Vecteur</div>
+        <div class="brique-card__formula">v⃗ = (vx, vy)</div>
+        <p>Chaque agent a une position et une vitesse. La somme des forces détermine son mouvement.</p>
+      </div>
+      <div class="brique-card">
+        <div class="brique-card__name">Distance euclidienne</div>
+        <div class="brique-card__formula">d = √(Δx² + Δy²)</div>
+        <p>Décide si deux agents sont "voisins" et donc s'ils s'influencent mutuellement.</p>
+      </div>
+      <div class="brique-card">
+        <div class="brique-card__name">Normalisation</div>
+        <div class="brique-card__formula">v̂ = v⃗ / ‖v⃗‖</div>
+        <p>Donne une direction pure, sans intensité — essentiel pour orienter un agent vers une cible.</p>
+      </div>
+      <div class="brique-card">
+        <div class="brique-card__name">Itération temporelle</div>
+        <div class="brique-card__formula">pos += vel × dt</div>
+        <p>Le temps avance par petits pas discrets. À chaque frame, chaque agent met à jour sa position.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="section-title">Les projets du pôle</p>
+
+    <!-- BOIDS -->
+    <div class="card" style="margin-bottom: 1rem; border-top: 2px solid var(--pole-sim);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Système de Boids simplifié</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Des agents autonomes qui se suivent, s'évitent et s'alignent — trois règles, un comportement collectif fascinant.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sim">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+      <div class="notions">
+        <span class="badge badge--lab">Moyenne vectorielle</span>
+        <span class="badge badge--lab">Distance euclidienne</span>
+        <span class="badge badge--lab">Normalisation</span>
+        <span class="badge badge--lab">Itération temporelle</span>
+      </div>
+      <ul class="challenges" style="margin-top:.75rem;">
+        <li>Implémenter les 3 règles : cohésion, séparation, alignement</li>
+        <li>Optimiser la boucle d'animation pour 50–100 agents fluides</li>
+        <li>Ajouter un slider pour ajuster le rayon de perception</li>
+      </ul>
+      <div class="accordion" style="margin-top:1rem; border-color: rgba(249,115,22,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initBoids)">
+          ▶ Voir la démo — Boids en action
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-boids" width="560" height="320" style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Agents <span class="val-display" id="boids-count-val">60</span></label>
+              <input type="range" id="boids-count" min="20" max="120" value="60"
+                     oninput="document.getElementById('boids-count-val').textContent=this.value" />
+            </div>
+            <div class="control-group">
+              <label>Rayon de perception <span class="val-display" id="boids-radius-val">60</span></label>
+              <input type="range" id="boids-radius" min="20" max="120" value="60"
+                     oninput="document.getElementById('boids-radius-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartBoids()">↺ Relancer</button>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Modèle mathématique central</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Règle 1 — Cohésion : aller vers le centre du groupe</span>
+<span class="kw">function</span> <span class="fn">cohesion</span>(boid, neighbors) {
+  <span class="kw">const</span> cx = neighbors.<span class="fn">reduce</span>((s,b) <span class="op">=></span> s + b.pos.x, <span class="num">0</span>) / neighbors.length;
+  <span class="kw">const</span> cy = neighbors.<span class="fn">reduce</span>((s,b) <span class="op">=></span> s + b.pos.y, <span class="num">0</span>) / neighbors.length;
+  <span class="kw">return</span> <span class="fn">norm2d</span>(cx - boid.pos.x, cy - boid.pos.y);
+}
+<span class="cm">// Règle 2 — Séparation : s'éloigner des voisins trop proches</span>
+<span class="kw">function</span> <span class="fn">separation</span>(boid, neighbors) {
+  <span class="kw">let</span> fx = <span class="num">0</span>, fy = <span class="num">0</span>;
+  neighbors.<span class="fn">forEach</span>(b <span class="op">=></span> {
+    <span class="kw">const</span> d = <span class="fn">dist2d</span>(boid.pos, b.pos);
+    <span class="kw">if</span> (d < <span class="num">25</span>) { fx -= (b.pos.x-boid.pos.x)/d; fy -= (b.pos.y-boid.pos.y)/d; }
+  });
+  <span class="kw">return</span> <span class="fn">norm2d</span>(fx, fy);
+}
+<span class="cm">// Règle 3 — Alignement : adopter la vitesse moyenne</span>
+<span class="kw">function</span> <span class="fn">alignment</span>(boid, neighbors) {
+  <span class="kw">const</span> ax = neighbors.<span class="fn">reduce</span>((s,b) <span class="op">=></span> s + b.vel.x, <span class="num">0</span>) / neighbors.length;
+  <span class="kw">const</span> ay = neighbors.<span class="fn">reduce</span>((s,b) <span class="op">=></span> s + b.vel.y, <span class="num">0</span>) / neighbors.length;
+  <span class="kw">return</span> <span class="fn">norm2d</span>(ax, ay);
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIR -->
+    <div class="card" style="margin-bottom: 1rem; border-top: 2px solid var(--pole-sim);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Simulation de propagation S/I/R</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Modéliser la diffusion d'une épidémie (ou d'une rumeur) à travers une population d'agents mobiles. Chaque point change d'état selon sa proximité avec des individus infectés.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sim">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+      <div class="notions">
+        <span class="badge badge--lab">Probabilité conditionnelle</span>
+        <span class="badge badge--lab">Distance euclidienne</span>
+        <span class="badge badge--lab">États discrets S/I/R</span>
+        <span class="badge badge--lab">Itération temporelle</span>
+      </div>
+      <ul class="challenges">
+        <li>Gérer les transitions d'état : Susceptible → Infecté → Rétabli</li>
+        <li>Visualiser clairement les trois populations en temps réel (courbes + agents)</li>
+        <li>Rendre le taux de transmission β interactif</li>
+      </ul>
+      <div class="accordion" style="margin-top:1rem; border-color: rgba(249,115,22,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initSIR)">
+          ▶ Voir la démo — Propagation en temps réel
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-sir" width="560" height="320" style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Taux β <span class="val-display" id="sir-beta-val">0.4</span></label>
+              <input type="range" id="sir-beta" min="0.1" max="0.9" step="0.05" value="0.4"
+                     oninput="document.getElementById('sir-beta-val').textContent=parseFloat(this.value).toFixed(2)" />
+            </div>
+            <div class="control-group">
+              <label>Population <span class="val-display" id="sir-pop-val">120</span></label>
+              <input type="range" id="sir-pop" min="40" max="200" step="10" value="120"
+                     oninput="document.getElementById('sir-pop-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartSIR()">↺ Relancer</button>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="metric__label">Susceptibles</span><span class="metric__value" id="sir-s" style="color:#6b7099;">—</span></div>
+            <div class="metric"><span class="metric__label">Infectés</span><span class="metric__value" id="sir-i" style="color:#f97316;">—</span></div>
+            <div class="metric"><span class="metric__label">Rétablis</span><span class="metric__value" id="sir-r" style="color:#10b981;">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Modèle probabiliste S/I/R</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Un agent infecté propage à ses voisins avec probabilité β</span>
+<span class="kw">function</span> <span class="fn">updateAgent</span>(agent, agents, β) {
+  <span class="kw">if</span> (agent.state <span class="op">!==</span> <span class="str">'S'</span>) <span class="kw">return</span>;
+  <span class="kw">const</span> infected = agents.<span class="fn">filter</span>(a <span class="op">=></span>
+    a.state <span class="op">===</span> <span class="str">'I'</span> <span class="op">&&</span> <span class="fn">dist2d</span>(agent.pos, a.pos) < <span class="num">30</span>
+  );
+  <span class="kw">if</span> (infected.length > <span class="num">0</span> <span class="op">&&</span> Math.<span class="fn">random</span>() < β) {
+    agent.state = <span class="str">'I'</span>;
+    agent.recoveryTimer = <span class="num">300</span>;
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OF LIFE -->
+    <div class="card" style="margin-bottom: 1rem; border-top: 2px solid var(--pole-sim);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Game of Life — Automate cellulaire</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Le classique de Conway : 4 règles minimalistes sur une grille 2D produisent des structures vivantes, oscillantes et voyageuses.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sim">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+      <div class="notions">
+        <span class="badge badge--lab">États discrets (0/1)</span>
+        <span class="badge badge--lab">Voisinage de Moore</span>
+        <span class="badge badge--lab">Itération temporelle</span>
+        <span class="badge badge--lab">Règles conditionnelles</span>
+      </div>
+      <ul class="challenges">
+        <li>Gérer la double-buffer (calculer la génération suivante sans modifier l'actuelle)</li>
+        <li>Implémenter l'édition interactive : dessiner des cellules au clic/drag</li>
+        <li>Ajouter un mode "pause / step / play" pour observer l'évolution</li>
+      </ul>
+      <div class="accordion" style="margin-top:1rem; border-color: rgba(249,115,22,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initGOL)">
+          ▶ Voir la démo — Cliquez sur la grille pour dessiner
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-gol" width="560" height="320"
+                    style="width:100%; height:auto; display:block; cursor:crosshair;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <button class="demo-btn" id="gol-playpause" onclick="toggleGOL()">⏸ Pause</button>
+            <button class="demo-btn" onclick="restartGOL()">↺ Aléatoire</button>
+            <div class="metric" style="margin-left:auto;">
+              <span class="metric__label">Génération</span>
+              <span class="metric__value" id="gol-gen" style="font-size:.95rem;">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Les 4 règles de Conway</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="kw">function</span> <span class="fn">nextGeneration</span>(grid, rows, cols) {
+  <span class="kw">const</span> next = grid.<span class="fn">map</span>(row <span class="op">=></span> [...row]);
+  <span class="kw">for</span> (<span class="kw">let</span> r = <span class="num">0</span>; r < rows; r++) {
+    <span class="kw">for</span> (<span class="kw">let</span> c = <span class="num">0</span>; c < cols; c++) {
+      <span class="kw">const</span> n = <span class="fn">countNeighbors</span>(grid, r, c, rows, cols);
+      <span class="kw">const</span> alive = grid[r][c] <span class="op">===</span> <span class="num">1</span>;
+      <span class="kw">if</span> (alive <span class="op">&&</span> n > <span class="num">3</span>)              next[r][c] = <span class="num">0</span>; <span class="cm">// surpopulation</span>
+      <span class="kw">else if</span> (alive <span class="op">&&</span> n < <span class="num">2</span>)        next[r][c] = <span class="num">0</span>; <span class="cm">// sous-population</span>
+      <span class="kw">else if</span> (!alive <span class="op">&&</span> n <span class="op">===</span> <span class="num">3</span>)     next[r][c] = <span class="num">1</span>; <span class="cm">// reproduction</span>
+    }
+  }
+  <span class="kw">return</span> next;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTICULES -->
+    <div class="card" style="margin-bottom: 1rem; border-top: 2px solid var(--pole-sim);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Système de particules interactif</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Des centaines de particules attirées ou repoussées par la souris, liées par des forces vectorielles.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sim">★★</span>
+          <span class="badge badge--lab">Interactif</span>
+        </div>
+      </div>
+      <div class="notions">
+        <span class="badge badge--lab">Vecteurs force</span>
+        <span class="badge badge--lab">Normalisation</span>
+        <span class="badge badge--lab">Distance euclidienne</span>
+        <span class="badge badge--lab">Amortissement</span>
+      </div>
+      <ul class="challenges">
+        <li>Gérer la force d'attraction/répulsion en fonction de la distance (loi inverse)</li>
+        <li>Appliquer un amortissement (friction) pour stabiliser le système</li>
+        <li>Dessiner les liaisons entre particules proches (effet réseau)</li>
+      </ul>
+      <div class="accordion" style="margin-top:1rem; border-color: rgba(249,115,22,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initParticles)">
+          ▶ Voir la démo — Déplacez la souris sur le canvas
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-particles" width="560" height="320"
+                    style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Mode</label>
+              <select id="particles-mode" onchange="setParticlesMode(this.value)">
+                <option value="attract">Attraction</option>
+                <option value="repel">Répulsion</option>
+                <option value="orbit">Orbite</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Particules <span class="val-display" id="particles-count-val">150</span></label>
+              <input type="range" id="particles-count" min="50" max="300" value="150"
+                     oninput="document.getElementById('particles-count-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartParticles()">↺ Relancer</button>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Force d'attraction vectorielle</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="kw">function</span> <span class="fn">applyForce</span>(particle, mouse) {
+  <span class="kw">const</span> dx = mouse.x - particle.pos.x;
+  <span class="kw">const</span> dy = mouse.y - particle.pos.y;
+  <span class="kw">const</span> d  = Math.<span class="fn">sqrt</span>(dx*dx + dy*dy) || <span class="num">1</span>;
+  <span class="kw">const</span> strength = Math.<span class="fn">min</span>(<span class="num">300</span> / (d * d), <span class="num">2</span>);
+  particle.vel.x += (dx / d) * strength;
+  particle.vel.y += (dy / d) * strength;
+  particle.vel.x *= <span class="num">0.92</span>; <span class="cm">// friction</span>
+  particle.vel.y *= <span class="num">0.92</span>;
+  particle.pos.x += particle.vel.x;
+  particle.pos.y += particle.vel.y;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCOSYSTÈME (hors module) -->
+    <div class="card" style="margin-bottom: 1rem; border-top: 2px solid rgba(239,68,68,.4); opacity: .85;">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Écosystème minimal — Proies &amp; prédateurs</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Simuler un écosystème avec deux populations qui s'autorégulent selon les équations de Lotka-Volterra.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sim">★★★</span>
+          <span class="badge--hors">⚠ Hors module recommandé</span>
+        </div>
+      </div>
+      <div class="notions">
+        <span class="badge badge--lab">Équations différentielles (Lotka-Volterra)</span>
+        <span class="badge badge--lab">Paramètres dynamiques couplés</span>
+      </div>
+      <div class="warn-box">
+        <strong>Pourquoi hors module ?</strong> L'équilibrage des paramètres est extrêmement délicat et peut absorber tout le temps disponible. Les équations sous-jacentes dépassent le tronc commun.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="section-title">Rappel — Ce que doit contenir tout projet</p>
+    <div class="card">
+      <p style="margin-bottom:1rem; font-size:.9rem;">La complexité brute n'est pas récompensée — la <strong>maîtrise du niveau choisi</strong> l'est.</p>
+      <div class="recall-grid">
+        <div class="recall-item">Modèle mathématique explicite</div>
+        <div class="recall-item">Visualisation cohérente avec le modèle</div>
+        <div class="recall-item">Page "Les maths derrière"</div>
+        <div class="recall-item">Schéma clair du système</div>
+        <div class="recall-item">Distinction modèle / algo / code</div>
+        <div class="recall-item">Paramètre interactif exposé</div>
+      </div>
+      <div class="concept-box pole" style="margin-top:1.25rem;">
+        <div class="concept-box__formula">« Une règle simple, rendue compréhensible. »</div>
+        <p>Votre soutenance doit pouvoir répondre à : <em>"Quelle est la règle locale qui produit ce comportement global ?"</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · Mathématiques appliquées au développement web</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ── Fix conflit utils.js initAccordions ──────────────────────────────
+   utils.js attache un addEventListener sur .accordion__trigger après
+   parsing. Le onclick inline tire en premier : on stoppe la propagation
+   avant que le listener de utils.js ne referme le panneau.
+──────────────────────────────────────────────────────────────────── */
+function handleDemoToggle(e, btn, fn) {
+  e.stopImmediatePropagation();
+  toggleDemo(btn, fn);
+}
+
+const demoAnimIds = {};
+
+function stopDemo(key) {
+  if (demoAnimIds[key]) { cancelAnimationFrame(demoAnimIds[key]); demoAnimIds[key] = null; }
+}
+
+function toggleDemo(btn, initFn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+  btn.querySelector('.accordion__icon').style.transform = isOpen ? 'rotate(180deg)' : '';
+  if (isOpen) setTimeout(() => initFn(), 60);
+}
+
+function dist2d(a, b) { const dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+function norm2d(x, y) { const l=Math.sqrt(x*x+y*y)||1; return {x:x/l, y:y/l}; }
+
+/* ── BOIDS ──────────────────────────────────────────────────────────── */
+let boids=[];
+function initBoids() {
+  stopDemo('boids');
+  const canvas=document.getElementById('canvas-boids');
+  const dpr=window.devicePixelRatio||1, W=canvas.clientWidth, H=canvas.clientHeight||320;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const n=parseInt(document.getElementById('boids-count').value);
+  boids=Array.from({length:n},()=>({
+    pos:{x:Math.random()*W, y:Math.random()*H},
+    vel:{x:(Math.random()-.5)*3, y:(Math.random()-.5)*3}
+  }));
+  function step() {
+    const R=parseInt(document.getElementById('boids-radius').value);
+    ctx.fillStyle='rgba(5,5,16,0.25)'; ctx.fillRect(0,0,W,H);
+    const nv=boids.map(b=>{
+      const nb=boids.filter(o=>o!==b&&dist2d(b.pos,o.pos)<R);
+      if(!nb.length) return{x:b.vel.x,y:b.vel.y};
+      const cx=nb.reduce((s,o)=>s+o.pos.x,0)/nb.length, cy=nb.reduce((s,o)=>s+o.pos.y,0)/nb.length;
+      const coh=norm2d(cx-b.pos.x,cy-b.pos.y);
+      let sx=0,sy=0; nb.forEach(o=>{const d=dist2d(b.pos,o.pos)||1;if(d<28){sx-=(o.pos.x-b.pos.x)/d;sy-=(o.pos.y-b.pos.y)/d;}});
+      const sep=norm2d(sx,sy);
+      const ax=nb.reduce((s,o)=>s+o.vel.x,0)/nb.length, ay=nb.reduce((s,o)=>s+o.vel.y,0)/nb.length;
+      const ali=norm2d(ax,ay);
+      return{x:b.vel.x+coh.x*.04+sep.x*.06+ali.x*.05, y:b.vel.y+coh.y*.04+sep.y*.06+ali.y*.05};
+    });
+    boids.forEach((b,i)=>{
+      b.vel=nv[i];
+      const sp=Math.sqrt(b.vel.x**2+b.vel.y**2)||1, ms=2.8;
+      if(sp>ms){b.vel.x=b.vel.x/sp*ms; b.vel.y=b.vel.y/sp*ms;}
+      b.pos.x=(b.pos.x+b.vel.x+W)%W; b.pos.y=(b.pos.y+b.vel.y+H)%H;
+      const angle=Math.atan2(b.vel.y,b.vel.x);
+      ctx.save(); ctx.translate(b.pos.x,b.pos.y); ctx.rotate(angle);
+      ctx.beginPath(); ctx.moveTo(7,0); ctx.lineTo(-4,3); ctx.lineTo(-4,-3); ctx.closePath();
+      ctx.fillStyle=`hsl(${22+i*2},90%,65%)`; ctx.fill(); ctx.restore();
+    });
+    demoAnimIds['boids']=requestAnimationFrame(step);
+  }
+  step();
+}
+function restartBoids(){initBoids();}
+
+/* ── SIR ────────────────────────────────────────────────────────────── */
+let sirAgents=[];
+function initSIR() {
+  stopDemo('sir');
+  const canvas=document.getElementById('canvas-sir');
+  const dpr=window.devicePixelRatio||1, W=canvas.clientWidth, H=canvas.clientHeight||320;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const n=parseInt(document.getElementById('sir-pop').value);
+  sirAgents=Array.from({length:n},(_,i)=>({
+    pos:{x:Math.random()*W, y:Math.random()*H},
+    vel:{x:(Math.random()-.5)*1.8, y:(Math.random()-.5)*1.8},
+    state:i<3?'I':'S', timer:i<3?420:0
+  }));
+  function step(){
+    const beta=parseFloat(document.getElementById('sir-beta').value);
+    ctx.fillStyle='rgba(5,5,16,0.3)'; ctx.fillRect(0,0,W,H);
+    let S=0,I=0,R=0;
+    sirAgents.forEach(a=>{
+      a.pos.x=(a.pos.x+a.vel.x+W)%W; a.pos.y=(a.pos.y+a.vel.y+H)%H;
+      a.vel.x+=(Math.random()-.5)*.15; a.vel.y+=(Math.random()-.5)*.15;
+      const sp=Math.sqrt(a.vel.x**2+a.vel.y**2)||1, ms=1.8;
+      if(sp>ms){a.vel.x=a.vel.x/sp*ms; a.vel.y=a.vel.y/sp*ms;}
+      if(a.state==='I'){a.timer--;if(a.timer<=0)a.state='R';}
+      else if(a.state==='S'){
+        const hi=sirAgents.some(o=>o.state==='I'&&dist2d(a.pos,o.pos)<28);
+        if(hi&&Math.random()<beta*.04){a.state='I';a.timer=360+Math.random()*120;}
+      }
+      if(a.state==='S')S++;else if(a.state==='I')I++;else R++;
+      const colors={S:'#6b7099',I:'#f97316',R:'#10b981'};
+      ctx.beginPath(); ctx.arc(a.pos.x,a.pos.y,a.state==='I'?5:3.5,0,Math.PI*2);
+      ctx.fillStyle=colors[a.state]; ctx.fill();
+      if(a.state!=='S'){
+        ctx.beginPath(); ctx.arc(a.pos.x,a.pos.y,10,0,Math.PI*2);
+        ctx.fillStyle=a.state==='I'?'rgba(249,115,22,.35)':'rgba(16,185,129,.25)'; ctx.fill();
+      }
+    });
+    document.getElementById('sir-s').textContent=S;
+    document.getElementById('sir-i').textContent=I;
+    document.getElementById('sir-r').textContent=R;
+    demoAnimIds['sir']=requestAnimationFrame(step);
+  }
+  step();
+}
+function restartSIR(){initSIR();}
+
+/* ── GAME OF LIFE ───────────────────────────────────────────────────── */
+let golGrid=null,golCols=0,golRows=0,golRunning=true,golGen=0;
+const golCell=8; let golDrawing=false;
+function initGOL(){
+  stopDemo('gol');
+  const canvas=document.getElementById('canvas-gol');
+  const dpr=window.devicePixelRatio||1, W=canvas.clientWidth, H=canvas.clientHeight||320;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  golCols=Math.floor(W/golCell); golRows=Math.floor(H/golCell);
+  golGen=0; golRunning=true;
+  document.getElementById('gol-playpause').textContent='⏸ Pause';
+  document.getElementById('gol-gen').textContent='0';
+  golGrid=Array.from({length:golRows},()=>Array.from({length:golCols},()=>Math.random()<.3?1:0));
+  canvas.onmousedown=e=>{golDrawing=true;golPaint(e,canvas,W,H);};
+  canvas.onmousemove=e=>{if(golDrawing)golPaint(e,canvas,W,H);};
+  canvas.onmouseup=canvas.onmouseleave=()=>golDrawing=false;
+  function countN(g,r,c){let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;n+=g[(r+dr+golRows)%golRows][(c+dc+golCols)%golCols]>0?1:0;}return n;}
+  let fc=0;
+  function loop(){
+    ctx.fillStyle='#050510'; ctx.fillRect(0,0,W,H);
+    for(let r=0;r<golRows;r++)for(let c=0;c<golCols;c++){
+      if(golGrid[r][c]){ctx.fillStyle=golGrid[r][c]>5?`hsl(22,90%,${45+Math.min(golGrid[r][c],20)*1.5}%)`:'#f97316';ctx.fillRect(c*golCell+1,r*golCell+1,golCell-1,golCell-1);}
+    }
+    ctx.strokeStyle='rgba(31,31,58,0.4)'; ctx.lineWidth=.5;
+    for(let c=0;c<=golCols;c++){ctx.beginPath();ctx.moveTo(c*golCell,0);ctx.lineTo(c*golCell,H);ctx.stroke();}
+    for(let r=0;r<=golRows;r++){ctx.beginPath();ctx.moveTo(0,r*golCell);ctx.lineTo(W,r*golCell);ctx.stroke();}
+    if(golRunning&&fc%4===0){
+      const next=Array.from({length:golRows},()=>new Array(golCols).fill(0));
+      for(let r=0;r<golRows;r++)for(let c=0;c<golCols;c++){
+        const n=countN(golGrid,r,c),a=golGrid[r][c]>0;
+        if(a&&n>=2&&n<=3)next[r][c]=golGrid[r][c]+1;
+        else if(!a&&n===3)next[r][c]=1;
+      }
+      golGrid=next; golGen++;
+      document.getElementById('gol-gen').textContent=golGen;
+    }
+    fc++; demoAnimIds['gol']=requestAnimationFrame(loop);
+  }
+  loop();
+}
+function golPaint(e,canvas,W,H){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*(W/rect.width),y=(e.clientY-rect.top)*(H/rect.height),c=Math.floor(x/golCell),r=Math.floor(y/golCell);if(r>=0&&r<golRows&&c>=0&&c<golCols)golGrid[r][c]=1;}
+function toggleGOL(){golRunning=!golRunning;document.getElementById('gol-playpause').textContent=golRunning?'⏸ Pause':'▶ Jouer';}
+function restartGOL(){initGOL();}
+
+/* ── PARTICULES ─────────────────────────────────────────────────────── */
+let particles=[],particlesMouse={x:280,y:160},particlesMode='attract';
+function setParticlesMode(m){particlesMode=m;}
+function initParticles(){
+  stopDemo('particles');
+  const canvas=document.getElementById('canvas-particles');
+  const dpr=window.devicePixelRatio||1, W=canvas.clientWidth, H=canvas.clientHeight||320;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const n=parseInt(document.getElementById('particles-count').value);
+  particles=Array.from({length:n},()=>({pos:{x:Math.random()*W,y:Math.random()*H},vel:{x:(Math.random()-.5)*2,y:(Math.random()-.5)*2},hue:Math.random()*40+5}));
+  particlesMouse={x:W/2,y:H/2};
+  canvas.onmousemove=e=>{const rect=canvas.getBoundingClientRect();particlesMouse.x=(e.clientX-rect.left)*(W/rect.width);particlesMouse.y=(e.clientY-rect.top)*(H/rect.height);};
+  function step(){
+    ctx.fillStyle='rgba(5,5,16,0.18)'; ctx.fillRect(0,0,W,H);
+    const mode=particlesMode;
+    particles.forEach(p=>{
+      const dx=particlesMouse.x-p.pos.x, dy=particlesMouse.y-p.pos.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      if(mode==='attract'){const f=Math.min(180/(d*d),1.5);p.vel.x+=(dx/d)*f;p.vel.y+=(dy/d)*f;}
+      else if(mode==='repel'){const f=Math.min(200/(d*d),1.8);p.vel.x-=(dx/d)*f;p.vel.y-=(dy/d)*f;}
+      else{const f=Math.min(120/(d*d),1.2);p.vel.x+=(dx/d)*f*.3+(-dy/d)*f;p.vel.y+=(dy/d)*f*.3+(dx/d)*f;}
+      p.vel.x*=.93; p.vel.y*=.93;
+      p.pos.x=(p.pos.x+p.vel.x+W)%W; p.pos.y=(p.pos.y+p.vel.y+H)%H;
+      const sp=Math.sqrt(p.vel.x**2+p.vel.y**2), br=Math.min(50+sp*10,85);
+      ctx.beginPath(); ctx.arc(p.pos.x,p.pos.y,2,0,Math.PI*2);
+      ctx.fillStyle=`hsl(${p.hue},90%,${br}%)`; ctx.fill();
+    });
+    ctx.strokeStyle='rgba(249,115,22,0.06)'; ctx.lineWidth=.5;
+    for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+      const d=dist2d(particles[i].pos,particles[j].pos);
+      if(d<55){ctx.globalAlpha=(1-d/55)*.5;ctx.beginPath();ctx.moveTo(particles[i].pos.x,particles[i].pos.y);ctx.lineTo(particles[j].pos.x,particles[j].pos.y);ctx.stroke();}
+    }
+    ctx.globalAlpha=1;
+    demoAnimIds['particles']=requestAnimationFrame(step);
+  }
+  step();
+}
+function restartParticles(){initParticles();}
+</script>
+</body>
+</html>

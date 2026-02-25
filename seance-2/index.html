@@ -213,19 +213,20 @@
 
   // ─── Poles grid
   const poles = [
-    { key: 'sim',  emoji: '🧪', label: 'Simulation & émergence',  desc: 'Des règles simples produisent des comportements complexes. Automates cellulaires, agents, émergence.',  color: 'var(--pole-sim)',  cls: 'badge--sim'  },
-    { key: 'data', emoji: '📊', label: 'Data & décision',          desc: 'Les décisions web reposent sur des modèles probabilistes. Recommandations, A/B testing, clustering.',  color: 'var(--pole-data)', cls: 'badge--data' },
-    { key: 'geo',  emoji: '📐', label: 'Géométrie & espace',       desc: 'L\'espace numérique est structuré par des transformations mathématiques. Canvas, WebGL, SVG.',  color: 'var(--pole-geo)',  cls: 'badge--geo'  },
-    { key: 'sec',  emoji: '🔐', label: 'Sécurité & structure',     desc: 'La confiance numérique repose sur des propriétés mathématiques. Hachage, modulo, chiffrement.',  color: 'var(--pole-sec)',  cls: 'badge--sec'  },
+    { key: 'sim',  emoji: '🧪', label: 'Simulation & émergence',  desc: 'Des règles simples produisent des comportements complexes. Automates cellulaires, agents, émergence.',  color: 'var(--pole-sim)',  cls: 'badge--sim',  href: '../poles/simulation.html' },
+    { key: 'data', emoji: '📊', label: 'Data & décision',          desc: 'Les décisions web reposent sur des modèles probabilistes. Recommandations, A/B testing, clustering.',       color: 'var(--pole-data)', cls: 'badge--data', href: '../poles/data.html'       },
+    { key: 'geo',  emoji: '📐', label: 'Géométrie & espace',       desc: 'L\'espace numérique est structuré par des transformations mathématiques. Canvas, WebGL, SVG.',             color: 'var(--pole-geo)',  cls: 'badge--geo',  href: '../poles/geometrie.html'  },
+    { key: 'sec',  emoji: '🔐', label: 'Sécurité & structure',     desc: 'La confiance numérique repose sur des propriétés mathématiques. Hachage, modulo, chiffrement.',            color: 'var(--pole-sec)',  cls: 'badge--sec',  href: '../poles/securite.html'   },
   ];
 
   const grid = document.getElementById('poles-grid');
   poles.forEach(p => {
-    const card = document.createElement('div');
+    const card = document.createElement('a');
     card.className = 'card card--link';
+    card.href = p.href;
     card.style.borderLeftWidth = '3px';
     card.style.borderLeftColor = p.color;
-    card.style.cursor = 'pointer';
+    card.style.textDecoration = 'none';
     card.innerHTML = `
       <div class="flex items-center gap-sm mb-sm">
         <span style="font-size:1.4rem;">${p.emoji}</span>
@@ -234,13 +235,6 @@
       <h4 style="color:${p.color};margin-bottom:.5rem;">${p.label}</h4>
       <p style="font-size:.875rem;">${p.desc}</p>
     `;
-    card.addEventListener('click', () => {
-      document.querySelectorAll('#poles-grid .card').forEach(c => {
-        c.style.background = 'var(--bg-2)';
-        c.querySelector('h4').style.opacity = '1';
-      });
-      card.style.background = 'var(--bg-3)';
-    });
     grid.appendChild(card);
   });
 </script>

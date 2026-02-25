@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data & décision — Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+
+  <style>
+    /* Surcharges légères — pôle Data */
+    .pole-accent        { color: var(--pole-data); }
+    .concept-box.pole   { border-left-color: var(--pole-data); }
+
+    .hero-glow {
+      position: absolute; top: -120px; right: -80px;
+      width: 560px; height: 560px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,.12) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .badge--hors {
+      background: rgba(239,68,68,.12); color: #f87171;
+      border: 1px solid rgba(239,68,68,.3);
+      font-family: var(--font-code); font-size: .72rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .3rem .65rem; border-radius: 20px;
+      font-weight: 500; display: inline-flex; align-items: center; gap: .4rem;
+    }
+
+    .stars     { color: var(--pole-data); letter-spacing: .1em; font-size: .9rem; }
+    .stars-dim { color: var(--border-2); }
+
+    .profile-list { list-style: none; display: flex; flex-direction: column; gap: .65rem; }
+    .profile-list li {
+      display: flex; gap: .75rem; align-items: flex-start;
+      font-size: .92rem; color: var(--text-mid);
+    }
+    .profile-list li::before {
+      content: '→'; font-family: var(--font-code);
+      color: var(--pole-data); flex-shrink: 0; margin-top: .05rem;
+    }
+
+    .project-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+      margin-bottom: .85rem;
+    }
+    .project-title { font-size: 1.05rem; color: var(--text); font-family: var(--font-head); font-weight: 600; }
+    .project-meta  { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+    .demo-canvas-wrap {
+      background: #050510;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden; position: relative;
+    }
+    .demo-canvas-wrap canvas { display: block; }
+    .demo-controls {
+      display: flex; gap: .75rem; flex-wrap: wrap;
+      padding: .75rem 1rem;
+      background: var(--bg-3);
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .demo-btn {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--pole-data); background: rgba(59,130,246,.1);
+      border: 1px solid rgba(59,130,246,.3);
+      padding: .3rem .8rem; border-radius: 6px;
+      cursor: pointer; transition: background .2s; letter-spacing: .05em;
+    }
+    .demo-btn:hover { background: rgba(59,130,246,.2); }
+
+    .notions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+
+    .challenges { font-size: .85rem; color: var(--text-dim); margin-top: .6rem; list-style: none; }
+    .challenges li { margin-bottom: .25rem; padding-left: 1em; position: relative; }
+    .challenges li::before { content: '·'; position: absolute; left: 0; color: var(--pole-data); }
+
+    .stat-bar  { display: flex; gap: 2rem; flex-wrap: wrap; margin: .5rem 0; }
+    .stat-item { display: flex; flex-direction: column; gap: .2rem; }
+    .stat-label {
+      font-family: var(--font-code); font-size: .68rem;
+      color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em;
+    }
+
+    .brique-row  { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; }
+    .brique-card {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .85rem 1rem;
+    }
+    .brique-card__name {
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--pole-data); letter-spacing: .08em; margin-bottom: .35rem;
+    }
+    .brique-card__formula { font-family: var(--font-code); font-size: .9rem; color: var(--cyan); }
+    .brique-card p { font-size: .82rem; margin-top: .3rem; }
+
+    .warn-box {
+      background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.2);
+      border-left: 3px solid #f87171;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: .9rem 1.2rem; margin-top: .75rem;
+      font-size: .88rem; color: var(--text-mid);
+    }
+    .warn-box strong { color: #f87171; }
+
+    .recall-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: .75rem; margin-top: 1.25rem;
+    }
+    .recall-item {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .75rem 1rem;
+      font-family: var(--font-code); font-size: .8rem; color: var(--text-mid);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .recall-item::before { content: '✔'; color: var(--pole-data); flex-shrink: 0; }
+
+    /* Chart helpers */
+    .chart-legend {
+      display: flex; gap: 1.25rem; padding: .6rem 1rem;
+      background: var(--bg-3); border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: .4rem;
+      font-family: var(--font-code); font-size: .72rem; color: var(--text-dim);
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════════════ -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<header class="page-header" style="position:relative; overflow:hidden;">
+  <div class="hero-glow"></div>
+  <div class="container" style="position:relative; z-index:1;">
+    <div class="page-header__meta">Pôle · Projets fil rouge</div>
+    <h1 class="page-header__title" style="color: var(--pole-data);">
+      Data &amp; décision
+    </h1>
+    <p class="page-header__subtitle" style="font-size:1.2rem; color: var(--text); margin-top:.75rem; max-width:680px;">
+      Les décisions web reposent sur des modèles probabilistes.
+    </p>
+
+    <div class="notions" style="margin-top:1.25rem;">
+      <span class="badge badge--data">📊 Fréquence vs probabilité</span>
+      <span class="badge badge--data">∑ Moyenne</span>
+      <span class="badge badge--data">σ Variance intuitive</span>
+      <span class="badge badge--data">🎲 Simulation Monte Carlo</span>
+      <span class="badge badge--data">⛓ Chaînes de Markov</span>
+      <span class="badge badge--data">📈 Convergence</span>
+    </div>
+
+    <div class="stat-bar" style="margin-top:1.25rem;">
+      <div class="stat-item">
+        <span class="stat-label">Difficulté moyenne</span>
+        <span class="stars">★★<span class="stars-dim">★</span></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Potentiel visuel</span>
+        <span class="stars">★★★<span class="stars-dim">★★</span></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Projets disponibles</span>
+        <span style="font-family:var(--font-code); font-size:1.25rem; color:var(--pole-data);">5</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     CE PÔLE EST FAIT POUR TOI SI…
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Ce pôle est fait pour toi si…</p>
+    <div class="card">
+      <ul class="profile-list">
+        <li>Tu t'es déjà demandé comment Netflix sait exactement quoi te recommander — et tu veux comprendre le modèle derrière, pas juste utiliser une API.</li>
+        <li>Tu trouves les stats froides mais tu aimes <em>voir</em> des données bouger, converger, diverger — les graphiques te parlent plus que les formules.</li>
+        <li>Tu veux construire quelque chose d'utile : un outil qui simule, prédit, ou aide à décider — le genre de chose qu'on montre à un recruteur produit.</li>
+        <li>L'idée qu'un résultat soit "probablement vrai" plutôt que "certainement vrai" ne te dérange pas — tu es à l'aise avec l'incertitude.</li>
+        <li>Tu as entendu parler d'A/B testing, de tests statistiques ou de dashboards analytiques et tu veux comprendre ce qui se passe sous le capot.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     BRIQUES TRONC COMMUN
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Briques mathématiques mobilisées</p>
+    <div class="brique-row">
+
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 2 — Probabilité</div>
+        <div class="brique-card__formula">P(A) = n(A) / n(Ω)</div>
+        <p>Le fondement : un modèle de l'incertitude. Pas un résultat certain, une proportion de cas favorables.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Fréquence vs Probabilité</div>
+        <div class="brique-card__formula">f = succès / essais</div>
+        <p>La fréquence est observée ; la probabilité est théorique. La loi des grands nombres les rapproche.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Moyenne</div>
+        <div class="brique-card__formula">μ = (Σxᵢ) / n</div>
+        <p>Centre de gravité d'une série de mesures. La base de tout modèle prédictif simple.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Variance (intuitive)</div>
+        <div class="brique-card__formula">σ² = Σ(xᵢ − μ)² / n</div>
+        <p>Mesure la dispersion autour de la moyenne. Un signal stable a une faible variance.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Monte Carlo</div>
+        <div class="brique-card__formula">Résultat ≈ f(aléatoire × N)</div>
+        <p>Estimer une valeur inconnue en répétant des expériences aléatoires un grand nombre de fois.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 5 — Algorithme</div>
+        <div class="brique-card__formula">état(t+1) = f(état(t))</div>
+        <p>Un modèle de Markov : le prochain état dépend uniquement de l'état courant, pas du passé.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     PROJETS
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Les projets du pôle</p>
+
+    <!-- ─── PROJET 1 : A/B TESTING ───────────────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-data);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Simulateur A/B testing</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Deux variantes d'une interface s'affrontent. Laquelle convertit mieux ? Voir en temps réel comment les fréquences convergent — et comprendre pourquoi on ne peut pas conclure trop vite.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--data">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Fréquence vs probabilité</span>
+        <span class="badge badge--lab">Convergence</span>
+        <span class="badge badge--lab">Loi des grands nombres</span>
+        <span class="badge badge--lab">Intervalles de confiance</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Visualiser les deux courbes de fréquence qui oscillent puis convergent vers leur vraie valeur</li>
+        <li>Afficher clairement quand la différence devient "significative"</li>
+        <li>Permettre de changer les taux de conversion en live pour observer l'effet</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(59,130,246,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initAB)">
+          ▶ Voir la démo — Deux variantes en compétition
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-ab" width="560" height="280" style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Taux A <span class="val-display" id="ab-a-val">50%</span></label>
+              <input type="range" id="ab-a" min="10" max="90" value="50"
+                     oninput="document.getElementById('ab-a-val').textContent=this.value+'%'" />
+            </div>
+            <div class="control-group">
+              <label>Taux B <span class="val-display" id="ab-b-val">60%</span></label>
+              <input type="range" id="ab-b" min="10" max="90" value="60"
+                     oninput="document.getElementById('ab-b-val').textContent=this.value+'%'" />
+            </div>
+            <div class="control-group">
+              <label>Vitesse <span class="val-display" id="ab-speed-val">10</span></label>
+              <input type="range" id="ab-speed" min="1" max="50" value="10"
+                     oninput="document.getElementById('ab-speed-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartAB()">↺ Relancer</button>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#3b82f6;"></div> Variante A
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#f97316;"></div> Variante B
+            </div>
+            <div class="legend-item" style="margin-left:auto;">
+              <span class="metric__label">Essais&nbsp;</span>
+              <span style="font-family:var(--font-code); font-size:.85rem; color:var(--cyan);" id="ab-trials">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Modèle : convergence de fréquence</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Chaque "visite" est un essai de Bernoulli</span>
+<span class="kw">function</span> <span class="fn">simulate</span>(pA, pB, n) {
+  <span class="kw">let</span> hitsA = <span class="num">0</span>, hitsB = <span class="num">0</span>;
+  <span class="kw">const</span> histA = [], histB = [];
+
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i <= n; i++) {
+    <span class="kw">if</span> (Math.<span class="fn">random</span>() < pA) hitsA++;
+    <span class="kw">if</span> (Math.<span class="fn">random</span>() < pB) hitsB++;
+
+    <span class="cm">// Fréquence = proportion observée jusqu'ici</span>
+    histA.<span class="fn">push</span>(hitsA / i);
+    histB.<span class="fn">push</span>(hitsB / i);
+  }
+
+  <span class="cm">// Loi des grands nombres : fréquence → probabilité quand n → ∞</span>
+  <span class="kw">return</span> { histA, histB };
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 2 : TRAFIC SERVEUR ────────────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-data);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Simulateur de trafic serveur</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Des requêtes arrivent selon une distribution aléatoire. Le serveur les traite dans sa file. Quand le trafic dépasse la capacité, la queue s'emballe — et on voit pourquoi les pics de charge font crasher les apps.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--data">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Distribution de Poisson</span>
+        <span class="badge badge--lab">Moyenne mobile</span>
+        <span class="badge badge--lab">File d'attente (queue)</span>
+        <span class="badge badge--lab">Saturation système</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Modéliser les arrivées aléatoires avec une distribution de Poisson simplifiée</li>
+        <li>Visualiser la file d'attente qui grossit et se vide selon la charge</li>
+        <li>Afficher la moyenne mobile du temps de réponse en temps réel</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(59,130,246,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initServer)">
+          ▶ Voir la démo — Ajustez la charge et observez
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-server" width="560" height="280" style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Taux d'arrivée λ <span class="val-display" id="srv-lambda-val">4</span>/s</label>
+              <input type="range" id="srv-lambda" min="1" max="12" value="4"
+                     oninput="document.getElementById('srv-lambda-val').textContent=this.value" />
+            </div>
+            <div class="control-group">
+              <label>Capacité μ <span class="val-display" id="srv-mu-val">5</span>/s</label>
+              <input type="range" id="srv-mu" min="1" max="12" value="5"
+                     oninput="document.getElementById('srv-mu-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartServer()">↺ Relancer</button>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__label">File d'attente</span>
+              <span class="metric__value" id="srv-queue" style="color:var(--pole-data);">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Traitées</span>
+              <span class="metric__value" id="srv-done" style="color:#10b981;">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Rejetées</span>
+              <span class="metric__value" id="srv-drop" style="color:#f87171;">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Modèle de file d'attente M/M/1</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Arrivées aléatoires : chaque tick, k requêtes arrivent</span>
+<span class="cm">// k suit approximativement une loi de Poisson(λ)</span>
+<span class="kw">function</span> <span class="fn">poissonSample</span>(lambda) {
+  <span class="kw">let</span> k = <span class="num">0</span>, p = Math.<span class="fn">exp</span>(-lambda), s = p;
+  <span class="kw">const</span> u = Math.<span class="fn">random</span>();
+  <span class="kw">while</span> (u > s) {
+    k++; p *= lambda / k; s += p;
+  }
+  <span class="kw">return</span> k;
+}
+
+<span class="cm">// À chaque tick : arrivées - traitements = variation queue</span>
+<span class="kw">function</span> <span class="fn">tick</span>(queue, lambda, mu) {
+  <span class="kw">const</span> arrivals = <span class="fn">poissonSample</span>(lambda);
+  <span class="kw">const</span> served   = Math.<span class="fn">min</span>(queue + arrivals, mu);
+  <span class="kw">const</span> dropped  = Math.<span class="fn">max</span>(queue + arrivals - <span class="num">50</span>, <span class="num">0</span>); <span class="cm">// cap 50</span>
+  <span class="kw">return</span> {
+    queue: Math.<span class="fn">min</span>(queue + arrivals - served, <span class="num">50</span>),
+    served, dropped
+  };
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 3 : DASHBOARD PRÉDICTIF ───────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-data);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Dashboard prédictif simple</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Une série temporelle simulée (ventes, visites, température) avec tendance, bruit aléatoire, et une prédiction par moyenne mobile. Le point de départ de tout outil d'analytics.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--data">★★</span>
+          <span class="badge badge--lab">Visuel fort</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Moyenne mobile</span>
+        <span class="badge badge--lab">Tendance linéaire</span>
+        <span class="badge badge--lab">Bruit gaussien</span>
+        <span class="badge badge--lab">Extrapolation</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Générer une série temporelle réaliste avec tendance + bruit aléatoire</li>
+        <li>Calculer et tracer la moyenne mobile glissante (fenêtre configurable)</li>
+        <li>Visualiser la zone de confiance de la prédiction</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(59,130,246,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initDashboard)">
+          ▶ Voir la démo — Série temporelle en direct
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-dash" width="560" height="280" style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Tendance <span class="val-display" id="dash-trend-val">+0.3</span></label>
+              <input type="range" id="dash-trend" min="-10" max="10" value="3"
+                     oninput="document.getElementById('dash-trend-val').textContent=(this.value/10 >= 0 ? '+' : '') + (this.value/10).toFixed(1)" />
+            </div>
+            <div class="control-group">
+              <label>Bruit σ <span class="val-display" id="dash-noise-val">8</span></label>
+              <input type="range" id="dash-noise" min="1" max="30" value="8"
+                     oninput="document.getElementById('dash-noise-val').textContent=this.value" />
+            </div>
+            <div class="control-group">
+              <label>Fenêtre moy. mobile <span class="val-display" id="dash-window-val">7</span></label>
+              <input type="range" id="dash-window" min="2" max="20" value="7"
+                     oninput="document.getElementById('dash-window-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" onclick="restartDashboard()">↺ Relancer</button>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,.4);"></div> Données brutes</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Moyenne mobile</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,.25); border:1px dashed #3b82f6; border-radius:0;"></div> Zone prédiction</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Moyenne mobile & prédiction</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Génération d'une série avec tendance + bruit gaussien</span>
+<span class="kw">function</span> <span class="fn">generateSeries</span>(n, trend, noise) {
+  <span class="kw">return</span> Array.<span class="fn">from</span>({ length: n }, (_, i) <span class="op">=></span>
+    <span class="num">50</span> + trend * i + <span class="fn">gaussian</span>(<span class="num">0</span>, noise)
+  );
+}
+
+<span class="cm">// Bruit gaussien (Box-Muller)</span>
+<span class="kw">function</span> <span class="fn">gaussian</span>(mean, std) {
+  <span class="kw">const</span> u = <span class="num">1</span> - Math.<span class="fn">random</span>(), v = Math.<span class="fn">random</span>();
+  <span class="kw">return</span> mean + std * Math.<span class="fn">sqrt</span>(-<span class="num">2</span> * Math.<span class="fn">log</span>(u)) * Math.<span class="fn">cos</span>(<span class="num">2</span> * Math.PI * v);
+}
+
+<span class="cm">// Moyenne mobile glissante (fenêtre = w points)</span>
+<span class="kw">function</span> <span class="fn">movingAverage</span>(data, w) {
+  <span class="kw">return</span> data.<span class="fn">map</span>((_, i) <span class="op">=></span> {
+    <span class="kw">const</span> slice = data.<span class="fn">slice</span>(Math.<span class="fn">max</span>(<span class="num">0</span>, i - w + <span class="num">1</span>), i + <span class="num">1</span>);
+    <span class="kw">return</span> slice.<span class="fn">reduce</span>((s, v) <span class="op">=></span> s + v, <span class="num">0</span>) / slice.length;
+  });
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 4 : RECOMMANDATION (HORS MODULE) ──── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid rgba(239,68,68,.4); opacity:.85;">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Mini moteur de recommandation</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Construire une matrice utilisateur-objet et calculer des similarités pour recommander des contenus. Proche du vrai machine learning.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--data">★★★</span>
+          <span class="badge--hors">⚠ Hors module recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Probabilité conditionnelle</span>
+        <span class="badge badge--lab">Matrice utilisateur-objet</span>
+        <span class="badge badge--lab">Similarité cosinus</span>
+      </div>
+
+      <div class="warn-box">
+        <strong>Pourquoi hors module ?</strong> La structure de données (matrice creuse) et les algorithmes de filtrage collaboratif nécessitent une maturité algorithmique hors programme. Un projet simplifié (3 utilisateurs, 5 items, règles codées en dur) reste possible, mais le risque est de produire quelque chose qui ne généralise pas et qui ressemble à du hard-coding plutôt qu'à un vrai modèle.
+      </div>
+    </div>
+
+    <!-- ─── PROJET 5 : MARKOV (HORS MODULE) ──────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid rgba(239,68,68,.4); opacity:.85;">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Modèle de Markov visuel</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Visualiser les transitions entre états d'un système (pages d'un site, états d'une UI) comme un graphe probabiliste. Puissant, mais exigeant à calibrer.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--data">★★★</span>
+          <span class="badge--hors">⚠ Hors module recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Chaîne de Markov</span>
+        <span class="badge badge--lab">Matrice de transition</span>
+        <span class="badge badge--lab">État stationnaire</span>
+      </div>
+
+      <div class="warn-box">
+        <strong>Pourquoi hors module ?</strong> La notion de matrice de transition et de convergence vers un état stationnaire demande des bases d'algèbre linéaire absentes du tronc commun. Une version ultra-simplifiée (3 états, transitions fixées) est envisageable comme exercice, mais n'atteint pas le seuil d'un projet portfolio convaincant.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     RAPPEL PÉDAGOGIQUE
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Rappel — Ce que doit contenir tout projet</p>
+    <div class="card">
+      <p style="margin-bottom:1rem; font-size:.9rem;">
+        Quel que soit le projet choisi dans ce pôle, le livrable final devra impérativement inclure ces éléments. La complexité brute n'est pas récompensée — la <strong>maîtrise du niveau choisi</strong> l'est.
+      </p>
+      <div class="recall-grid">
+        <div class="recall-item">Modèle mathématique explicite</div>
+        <div class="recall-item">Visualisation cohérente avec le modèle</div>
+        <div class="recall-item">Page "Les maths derrière"</div>
+        <div class="recall-item">Schéma clair du système</div>
+        <div class="recall-item">Distinction modèle / algo / code</div>
+        <div class="recall-item">Paramètre interactif exposé</div>
+      </div>
+      <div class="concept-box pole" style="margin-top:1.25rem; border-left-color:var(--pole-data);">
+        <div class="concept-box__formula" style="color:var(--pole-data);">« Une décision fondée sur un modèle explicite. »</div>
+        <p>Votre soutenance doit pouvoir répondre à : <em>"Quel modèle mathématique justifie ce que votre outil prédit ou recommande ?"</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · Mathématiques appliquées au développement web</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   UTILITAIRES
+═══════════════════════════════════════════════════════════════════════ */
+/* ── Fix conflit utils.js initAccordions ─────────────────────────────
+   utils.js attache un addEventListener sur .accordion__trigger après
+   parsing. Le onclick inline tire en premier : on stoppe la propagation
+   avant que le listener de utils.js ne referme le panneau.
+──────────────────────────────────────────────────────────────────── */
+function handleDemoToggle(e, btn, fn) {
+  e.stopImmediatePropagation();
+  toggleDemo(btn, fn);
+}
+
+const demoAnimIds = {};
+
+function stopDemo(key) {
+  if (demoAnimIds[key]) { cancelAnimationFrame(demoAnimIds[key]); demoAnimIds[key] = null; }
+}
+
+function toggleDemo(btn, initFn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+  btn.querySelector('.accordion__icon').style.transform = isOpen ? 'rotate(180deg)' : '';
+  if (isOpen) setTimeout(() => initFn(), 60);
+}
+
+function gaussian(mean, std) {
+  const u = 1 - Math.random(), v = Math.random();
+  return mean + std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HELPERS CANVAS
+═══════════════════════════════════════════════════════════════════════ */
+function setupDemoCanvas(id) {
+  const canvas = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 560;
+  const H = canvas.clientHeight || 280;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas, ctx, W, H };
+}
+
+function drawGrid(ctx, W, H, xSteps, ySteps) {
+  ctx.strokeStyle = 'rgba(31,31,58,0.7)';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= xSteps; i++) {
+    const x = (i / xSteps) * W;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let i = 0; i <= ySteps; i++) {
+    const y = (i / ySteps) * H;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+function drawAxis(ctx, W, H, pad) {
+  ctx.strokeStyle = 'rgba(107,112,153,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 1 — A/B TESTING
+═══════════════════════════════════════════════════════════════════════ */
+let abData = { a: [], b: [] }, abRaf = null;
+
+function initAB() {
+  stopDemo('ab');
+  abData = { a: [], b: [] };
+  runAB();
+}
+
+function restartAB() { initAB(); }
+
+function runAB() {
+  const { ctx, W, H } = setupDemoCanvas('canvas-ab');
+  const PAD = 36;
+  let frame = 0;
+
+  function step() {
+    const pA = parseInt(document.getElementById('ab-a').value) / 100;
+    const pB = parseInt(document.getElementById('ab-b').value) / 100;
+    const speed = parseInt(document.getElementById('ab-speed').value);
+
+    // Ajouter `speed` points par frame
+    for (let k = 0; k < speed; k++) {
+      const n = abData.a.length + 1;
+      const lastA = abData.a.length ? abData.a[abData.a.length - 1].y * (n - 1) : 0;
+      const lastB = abData.b.length ? abData.b[abData.b.length - 1].y * (n - 1) : 0;
+      abData.a.push({ y: (lastA + (Math.random() < pA ? 1 : 0)) / n });
+      abData.b.push({ y: (lastB + (Math.random() < pB ? 1 : 0)) / n });
+    }
+
+    document.getElementById('ab-trials').textContent = abData.a.length.toLocaleString('fr');
+
+    // Clear
+    ctx.fillStyle = '#050510';
+    ctx.fillRect(0, 0, W, H);
+    drawGrid(ctx, W, H, 8, 5);
+    drawAxis(ctx, W, H, PAD);
+
+    // Référence ligne vraie probabilité
+    const drawRef = (p, color) => {
+      const y = H - PAD - (p * (H - 2 * PAD));
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = color.replace('1)', '0.25)');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    drawRef(pA, 'rgba(59,130,246,1)');
+    drawRef(pB, 'rgba(249,115,22,1)');
+
+    // Tracer courbes
+    const drawLine = (data, color) => {
+      if (data.length < 2) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      data.forEach((pt, i) => {
+        const x = PAD + (i / (data.length - 1 || 1)) * (W - 2 * PAD);
+        const y = H - PAD - pt.y * (H - 2 * PAD);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+    drawLine(abData.a, 'rgba(59,130,246,0.9)');
+    drawLine(abData.b, 'rgba(249,115,22,0.9)');
+
+    // Labels valeurs courantes
+    const last = d => d.length ? (d[d.length - 1].y * 100).toFixed(1) + '%' : '—';
+    ctx.font = '11px IBM Plex Mono, monospace';
+    ctx.fillStyle = 'rgba(59,130,246,0.9)';
+    ctx.fillText('A: ' + last(abData.a), PAD + 4, PAD + 14);
+    ctx.fillStyle = 'rgba(249,115,22,0.9)';
+    ctx.fillText('B: ' + last(abData.b), PAD + 4, PAD + 28);
+
+    frame++;
+    if (abData.a.length < 5000) {
+      demoAnimIds['ab'] = requestAnimationFrame(step);
+    }
+  }
+  step();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 2 — TRAFIC SERVEUR
+═══════════════════════════════════════════════════════════════════════ */
+let srvQueue = 0, srvDone = 0, srvDrop = 0, srvHistory = [];
+const SRV_MAX_Q = 50;
+
+function poissonSample(lambda) {
+  let k = 0, p = Math.exp(-lambda), s = p;
+  const u = Math.random();
+  while (u > s && k < 20) { k++; p *= lambda / k; s += p; }
+  return k;
+}
+
+function initServer() {
+  stopDemo('srv');
+  srvQueue = 0; srvDone = 0; srvDrop = 0; srvHistory = [];
+  runServer();
+}
+function restartServer() { initServer(); }
+
+function runServer() {
+  const { ctx, W, H } = setupDemoCanvas('canvas-server');
+  const PAD = 36;
+
+  function step() {
+    const lambda = parseInt(document.getElementById('srv-lambda').value);
+    const mu     = parseInt(document.getElementById('srv-mu').value);
+
+    // Tick simulation
+    const arrivals = poissonSample(lambda * 0.1);
+    srvQueue += arrivals;
+    if (srvQueue > SRV_MAX_Q) {
+      srvDrop += srvQueue - SRV_MAX_Q;
+      srvQueue = SRV_MAX_Q;
+    }
+    const served = Math.min(srvQueue, Math.ceil(mu * 0.1 + Math.random()));
+    srvQueue -= served;
+    srvDone  += served;
+
+    srvHistory.push(srvQueue);
+    if (srvHistory.length > W - PAD * 2) srvHistory.shift();
+
+    document.getElementById('srv-queue').textContent = srvQueue;
+    document.getElementById('srv-done').textContent  = srvDone;
+    document.getElementById('srv-drop').textContent  = srvDrop;
+
+    // Draw
+    ctx.fillStyle = '#050510';
+    ctx.fillRect(0, 0, W, H);
+    drawGrid(ctx, W, H, 8, 5);
+    drawAxis(ctx, W, H, PAD);
+
+    // Seuil danger (80% capacité)
+    const dangerY = H - PAD - (SRV_MAX_Q * 0.8 / SRV_MAX_Q) * (H - 2 * PAD);
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(248,113,113,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD, dangerY); ctx.lineTo(W - PAD, dangerY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '10px IBM Plex Mono'; ctx.fillStyle = 'rgba(248,113,113,0.5)';
+    ctx.fillText('Seuil saturation', PAD + 4, dangerY - 4);
+
+    // Courbe queue
+    if (srvHistory.length > 1) {
+      // Aire de remplissage
+      ctx.beginPath();
+      srvHistory.forEach((q, i) => {
+        const x = PAD + i;
+        const y = H - PAD - (q / SRV_MAX_Q) * (H - 2 * PAD);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.lineTo(PAD + srvHistory.length - 1, H - PAD);
+      ctx.lineTo(PAD, H - PAD);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(59,130,246,0.1)';
+      ctx.fill();
+
+      // Ligne
+      ctx.beginPath();
+      srvHistory.forEach((q, i) => {
+        const x = PAD + i;
+        const y = H - PAD - (q / SRV_MAX_Q) * (H - 2 * PAD);
+        const overload = q > SRV_MAX_Q * 0.8;
+        ctx.strokeStyle = overload ? '#f87171' : '#3b82f6';
+        if (i === 0) ctx.moveTo(x, y);
+        else { ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y); }
+      });
+      ctx.stroke();
+    }
+
+    // λ vs μ indicator
+    const rho = (lambda / mu).toFixed(2);
+    ctx.font = '11px IBM Plex Mono'; 
+    ctx.fillStyle = lambda > mu ? '#f87171' : '#10b981';
+    ctx.fillText(`ρ = λ/μ = ${rho} ${lambda > mu ? '⚠ saturé' : '✓ stable'}`, PAD + 4, PAD + 14);
+
+    demoAnimIds['srv'] = requestAnimationFrame(step);
+  }
+  step();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 3 — DASHBOARD PRÉDICTIF
+═══════════════════════════════════════════════════════════════════════ */
+let dashSeries = [], dashRaf = null;
+
+function movingAverage(data, w) {
+  return data.map((_, i) => {
+    const slice = data.slice(Math.max(0, i - w + 1), i + 1);
+    return slice.reduce((s, v) => s + v, 0) / slice.length;
+  });
+}
+
+function initDashboard() {
+  stopDemo('dash');
+  runDashboard();
+}
+function restartDashboard() { initDashboard(); }
+
+function runDashboard() {
+  const { ctx, W, H } = setupDemoCanvas('canvas-dash');
+  const PAD = 36;
+  const N = Math.floor(W - PAD * 2);
+  let offset = 0;
+
+  function regenerate() {
+    const trend = parseInt(document.getElementById('dash-trend').value) / 10;
+    const noise = parseInt(document.getElementById('dash-noise').value);
+    dashSeries = Array.from({ length: N + 20 }, (_, i) =>
+      50 + trend * i + gaussian(0, noise)
+    );
+  }
+
+  regenerate();
+
+  function step() {
+    const w = parseInt(document.getElementById('dash-window').value);
+    const trend = parseInt(document.getElementById('dash-trend').value) / 10;
+    const noise = parseInt(document.getElementById('dash-noise').value);
+
+    // Ajoute un point en live
+    const i = dashSeries.length;
+    dashSeries.push(50 + trend * i + gaussian(0, noise));
+    if (dashSeries.length > N + 500) dashSeries.shift();
+
+    const visible = dashSeries.slice(-N);
+    const ma = movingAverage(visible, w);
+
+    // Min/max pour scaling
+    const all = [...visible, ...ma];
+    const minV = Math.min(...all) - 5;
+    const maxV = Math.max(...all) + 5;
+    const scaleY = v => H - PAD - ((v - minV) / (maxV - minV)) * (H - 2 * PAD);
+
+    ctx.fillStyle = '#050510';
+    ctx.fillRect(0, 0, W, H);
+    drawGrid(ctx, W, H, 8, 5);
+    drawAxis(ctx, W, H, PAD);
+
+    // Zone de prédiction (extrapolation naïve)
+    const lastMA = ma[ma.length - 1];
+    const slope = (ma[ma.length - 1] - ma[Math.max(0, ma.length - w)]) / w;
+    const predX = PAD + visible.length - 1;
+    const predLen = Math.floor(W / 6);
+    ctx.beginPath();
+    ctx.moveTo(predX, scaleY(lastMA));
+    ctx.lineTo(predX + predLen, scaleY(lastMA + slope * predLen));
+    const bandH = noise * 0.4;
+    ctx.lineTo(predX + predLen, scaleY(lastMA + slope * predLen + bandH));
+    ctx.lineTo(predX, scaleY(lastMA + bandH));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(59,130,246,0.12)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(predX, scaleY(lastMA));
+    ctx.lineTo(predX + predLen, scaleY(lastMA + slope * predLen - bandH));
+    ctx.lineTo(predX + predLen, scaleY(lastMA + slope * predLen));
+    ctx.lineTo(predX, scaleY(lastMA));
+    ctx.fillStyle = 'rgba(59,130,246,0.08)';
+    ctx.fill();
+    // Ligne de prédiction
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(predX, scaleY(lastMA));
+    ctx.lineTo(predX + predLen, scaleY(lastMA + slope * predLen));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Données brutes
+    ctx.strokeStyle = 'rgba(59,130,246,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    visible.forEach((v, i) => {
+      const x = PAD + i, y = scaleY(v);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Moyenne mobile
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ma.forEach((v, i) => {
+      const x = PAD + i, y = scaleY(v);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Point courant
+    ctx.beginPath();
+    ctx.arc(PAD + visible.length - 1, scaleY(visible[visible.length - 1]), 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fill();
+
+    // Label
+    ctx.font = '11px IBM Plex Mono'; ctx.fillStyle = 'rgba(59,130,246,0.8)';
+    ctx.fillText(`MA(${w}): ${lastMA.toFixed(1)}`, PAD + 4, PAD + 14);
+
+    demoAnimIds['dash'] = requestAnimationFrame(step);
+  }
+  step();
+}
+</script>
+</body>
+</html>

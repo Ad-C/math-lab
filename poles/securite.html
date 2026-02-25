@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sécurité & structure — Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+
+  <style>
+    /* ── Surcharges pôle Sécurité — violet */
+    .pole-accent      { color: var(--pole-sec); }
+    .concept-box.pole { border-left-color: var(--pole-sec); }
+
+    .hero-glow {
+      position: absolute; top: -130px; right: -90px;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,.11) 0%, transparent 68%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Badge rouge "hors module" */
+    .badge--hors {
+      background: rgba(239,68,68,.12); color: #f87171;
+      border: 1px solid rgba(239,68,68,.3);
+      font-family: var(--font-code); font-size: .72rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .3rem .65rem; border-radius: 20px;
+      font-weight: 500; display: inline-flex; align-items: center; gap: .4rem;
+    }
+
+    .stars     { color: var(--pole-sec); letter-spacing: .1em; font-size: .9rem; }
+    .stars-dim { color: var(--border-2); }
+
+    .profile-list { list-style: none; display: flex; flex-direction: column; gap: .65rem; }
+    .profile-list li {
+      display: flex; gap: .75rem; align-items: flex-start;
+      font-size: .92rem; color: var(--text-mid);
+    }
+    .profile-list li::before {
+      content: '→'; font-family: var(--font-code);
+      color: var(--pole-sec); flex-shrink: 0; margin-top: .05rem;
+    }
+
+    .project-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+      margin-bottom: .85rem;
+    }
+    .project-title { font-size: 1.05rem; color: var(--text); font-family: var(--font-head); font-weight: 600; }
+    .project-meta  { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+    .demo-canvas-wrap {
+      background: #050510; overflow: hidden;
+      border-radius: 0 0 var(--radius) var(--radius); position: relative;
+    }
+    .demo-canvas-wrap canvas { display: block; }
+
+    .demo-controls {
+      display: flex; gap: .75rem; flex-wrap: wrap;
+      padding: .75rem 1rem; background: var(--bg-3);
+      border-top: 1px solid var(--border); align-items: center;
+    }
+    .demo-btn {
+      font-family: var(--font-code); font-size: .75rem;
+      color: var(--pole-sec); background: rgba(167,139,250,.1);
+      border: 1px solid rgba(167,139,250,.3);
+      padding: .3rem .8rem; border-radius: 6px;
+      cursor: pointer; transition: background .2s; letter-spacing: .05em;
+    }
+    .demo-btn:hover { background: rgba(167,139,250,.2); }
+
+    .notions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+
+    .challenges { font-size: .85rem; color: var(--text-dim); margin-top: .6rem; list-style: none; }
+    .challenges li { margin-bottom: .25rem; padding-left: 1em; position: relative; }
+    .challenges li::before { content: '·'; position: absolute; left: 0; color: var(--pole-sec); }
+
+    .stat-bar  { display: flex; gap: 2rem; flex-wrap: wrap; margin: .5rem 0; }
+    .stat-item { display: flex; flex-direction: column; gap: .2rem; }
+    .stat-label {
+      font-family: var(--font-code); font-size: .68rem;
+      color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em;
+    }
+
+    .brique-row  { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; }
+    .brique-card {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .85rem 1rem;
+    }
+    .brique-card__name {
+      font-family: var(--font-code); font-size: .78rem;
+      color: var(--pole-sec); letter-spacing: .08em; margin-bottom: .35rem;
+    }
+    .brique-card__formula { font-family: var(--font-code); font-size: .9rem; color: var(--cyan); }
+    .brique-card p { font-size: .82rem; margin-top: .3rem; }
+
+    .warn-box {
+      background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.2);
+      border-left: 3px solid #f87171;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: .9rem 1.2rem; margin-top: .75rem;
+      font-size: .88rem; color: var(--text-mid);
+    }
+    .warn-box strong { color: #f87171; }
+
+    .recall-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: .75rem; margin-top: 1.25rem;
+    }
+    .recall-item {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .75rem 1rem;
+      font-family: var(--font-code); font-size: .8rem; color: var(--text-mid);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .recall-item::before { content: '✔'; color: var(--pole-sec); flex-shrink: 0; }
+
+    /* ── Bit-diff display ───────────────────────────────────── */
+    .bit-row {
+      display: flex; flex-wrap: wrap; gap: 2px;
+      font-family: var(--font-code); font-size: .72rem;
+      line-height: 1.4;
+    }
+    .bit {
+      width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 3px;
+      transition: background .25s, color .25s;
+    }
+    .bit-same { background: rgba(167,139,250,.1); color: var(--pole-sec); }
+    .bit-diff { background: rgba(249,115,22,.35); color: #fed7aa; }
+
+    /* ── Hash display ───────────────────────────────────────── */
+    .hash-display {
+      font-family: var(--font-code); font-size: .78rem;
+      word-break: break-all; line-height: 1.8;
+      padding: .75rem 1rem; background: #050510;
+      border-top: 1px solid var(--border); color: var(--text-mid);
+    }
+    .hash-display span { color: var(--pole-sec); }
+
+    /* ── Modulo clock ───────────────────────────────────────── */
+    .clock-labels {
+      display: flex; justify-content: space-between;
+      padding: .4rem 1rem;
+      font-family: var(--font-code); font-size: .72rem; color: var(--text-dim);
+      background: var(--bg-3); border-top: 1px solid var(--border);
+    }
+
+    /* ── Graph nodes (dependency viz) ──────────────────────── */
+    .graph-node {
+      position: absolute;
+      font-family: var(--font-code); font-size: .7rem;
+      padding: .25rem .55rem; border-radius: 6px;
+      background: var(--bg-3); border: 1px solid var(--border-2);
+      color: var(--text-mid); white-space: nowrap;
+      pointer-events: none; user-select: none;
+    }
+
+    /* ── Input stylisé ──────────────────────────────────────── */
+    .hash-input {
+      background: var(--bg-3); border: 1px solid var(--border-2);
+      border-radius: 8px; padding: .5rem .9rem;
+      font-family: var(--font-code); font-size: .85rem;
+      color: var(--text); outline: none; width: 100%;
+      transition: border-color .2s;
+    }
+    .hash-input:focus { border-color: var(--pole-sec); }
+    .hash-input-wrap { flex: 1 1 200px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════════════ -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="#">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<header class="page-header" style="position:relative; overflow:hidden;">
+  <div class="hero-glow"></div>
+  <div class="container" style="position:relative; z-index:1;">
+    <div class="page-header__meta">Pôle · Projets fil rouge</div>
+    <h1 class="page-header__title" style="color: var(--pole-sec);">
+      Sécurité &amp; structure
+    </h1>
+    <p class="page-header__subtitle" style="font-size:1.2rem; color:var(--text); margin-top:.75rem; max-width:680px;">
+      La confiance numérique repose sur des propriétés mathématiques.
+    </p>
+
+    <div class="notions" style="margin-top:1.25rem;">
+      <span class="badge badge--sec">🔢 Arithmétique modulaire</span>
+      <span class="badge badge--sec">% Modulo</span>
+      <span class="badge badge--sec">🔒 Fonctions de hachage</span>
+      <span class="badge badge--sec">→ Graphe orienté</span>
+      <span class="badge badge--sec">⚡ Effet avalanche</span>
+      <span class="badge badge--sec">∞ Complexité algorithmique</span>
+    </div>
+
+    <div class="stat-bar" style="margin-top:1.25rem;">
+      <div class="stat-item">
+        <span class="stat-label">Difficulté moyenne</span>
+        <span class="stars">★★★</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Potentiel visuel</span>
+        <span class="stars">★★★★</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Projets disponibles</span>
+        <span style="font-family:var(--font-code); font-size:1.25rem; color:var(--pole-sec);">5</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     CE PÔLE EST FAIT POUR TOI SI…
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Ce pôle est fait pour toi si…</p>
+    <div class="card">
+      <ul class="profile-list">
+        <li>Tu t'es déjà demandé comment un mot de passe est stocké "en sécurité" dans une base de données — et pourquoi on ne peut pas le retrouver même en accédant au serveur.</li>
+        <li>Tu trouves que le web est une boîte noire pleine de magie, et tu veux démystifier ce qui se cache derrière HTTPS, les tokens JWT ou le chiffrement end-to-end.</li>
+        <li>Tu aimes comprendre les <em>contraintes</em> : pourquoi certaines choses sont impossibles à casser, pas juste difficiles — et quelle propriété mathématique le garantit.</li>
+        <li>Tu travailles souvent avec des dépendances npm, des modules, des imports circulaires — et tu veux comprendre la structure algorithmique qui se cache derrière.</li>
+        <li>Tu es du genre à vouloir expliquer à un recruteur <em>pourquoi</em> quelque chose fonctionne, pas seulement <em>que</em> ça fonctionne.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     BRIQUES TRONC COMMUN
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Briques mathématiques mobilisées</p>
+    <div class="brique-row">
+
+      <div class="brique-card">
+        <div class="brique-card__name">Modulo</div>
+        <div class="brique-card__formula">a mod n = r</div>
+        <p>Le reste de la division euclidienne. Crée une structure cyclique — indispensable pour les horloges, les index circulaires et le chiffrement.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Arithmétique modulaire</div>
+        <div class="brique-card__formula">(a × b) mod n</div>
+        <p>Les opérations restent dans un ensemble fini. Base de RSA : exponentiation modulaire difficile à inverser sans la clé privée.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Fonction de hachage</div>
+        <div class="brique-card__formula">h : {0,1}* → {0,1}ⁿ</div>
+        <p>Taille fixe, déterministe, non inversible. Un changement d'un seul bit en entrée change ~50% des bits en sortie.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 4 — Graphe orienté</div>
+        <div class="brique-card__formula">G = (V, E)</div>
+        <p>Les dépendances entre modules, les imports, les redirections HTTP — tous sont des graphes orientés pouvant contenir des cycles.</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Brique 5 — Algorithme</div>
+        <div class="brique-card__formula">O(n) vs O(2ⁿ)</div>
+        <p>La sécurité repose sur la différence de complexité : chiffrer est rapide (O(n)), casser par force brute est impossible (O(2ⁿ)).</p>
+      </div>
+
+      <div class="brique-card">
+        <div class="brique-card__name">Diffusion & confusion</div>
+        <div class="brique-card__formula">Δh ≈ 50% si Δin = 1 bit</div>
+        <p>L'effet avalanche : toute modification minime de l'entrée propage des changements à travers toute la sortie de manière imprévisible.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     PROJETS
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Les projets du pôle</p>
+
+    <!-- ─── PROJET 1 : MODULO INTERACTIF ─────────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-sec);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Démonstrateur modulo interactif</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Visualiser l'arithmétique modulaire comme une horloge : tous les entiers se "replient" dans un cercle de taille <em>n</em>. Applications immédiates : calendriers, tables de hachage, indices circulaires, chiffrement de César.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sec">★★</span>
+          <span class="badge badge--tronc">Point d'entrée idéal</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Modulo</span>
+        <span class="badge badge--lab">Structure cyclique</span>
+        <span class="badge badge--lab">Division euclidienne</span>
+        <span class="badge badge--lab">Chiffrement de César</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Animer la "marche" d'un entier autour de l'horloge modulaire</li>
+        <li>Montrer plusieurs valeurs simultanément pour illustrer les congruences</li>
+        <li>Intégrer un démonstrateur de chiffrement de César basé sur le modulo</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(167,139,250,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initModulo)">
+          ▶ Voir la démo — Horloge modulaire interactive
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-modulo" width="560" height="300"
+                    style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="control-group">
+              <label>Modulus n <span class="val-display" id="mod-n-val">12</span></label>
+              <input type="range" id="mod-n" min="3" max="24" value="12"
+                     oninput="document.getElementById('mod-n-val').textContent=this.value; renderModulo()" />
+            </div>
+            <div class="control-group">
+              <label>Valeur a <span class="val-display" id="mod-a-val">0</span></label>
+              <input type="range" id="mod-a" min="0" max="200" value="0"
+                     oninput="document.getElementById('mod-a-val').textContent=this.value; renderModulo()" />
+            </div>
+            <div class="control-group">
+              <label>Pas <span class="val-display" id="mod-step-val">1</span></label>
+              <input type="range" id="mod-step" min="1" max="11" value="1"
+                     oninput="document.getElementById('mod-step-val').textContent=this.value" />
+            </div>
+            <button class="demo-btn" id="mod-anim-btn" onclick="toggleModuloAnim()">▶ Animer</button>
+            <button class="demo-btn" onclick="resetModulo()">↺ Reset</button>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__label">a mod n</span>
+              <span class="metric__value" id="mod-result" style="color:var(--pole-sec);">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Quotient</span>
+              <span class="metric__value" id="mod-quotient" style="color:var(--text-mid); font-size:.95rem;">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Formule</span>
+              <span class="metric__value" id="mod-formula" style="font-size:.8rem; color:var(--text-dim);">0 = 0 × 12 + 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Division euclidienne & modulo</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Division euclidienne : a = q × n + r, avec 0 ≤ r < n</span>
+<span class="kw">function</span> <span class="fn">euclidean</span>(a, n) {
+  <span class="kw">const</span> q = Math.<span class="fn">floor</span>(a / n);  <span class="cm">// quotient</span>
+  <span class="kw">const</span> r = a <span class="op">%</span> n;              <span class="cm">// reste = a mod n</span>
+  <span class="kw">return</span> { q, r };
+}
+
+<span class="cm">// Application : chiffrement de César (décalage de k positions)</span>
+<span class="kw">function</span> <span class="fn">caesar</span>(text, k) {
+  <span class="kw">return</span> text.<span class="fn">split</span>(<span class="str">''</span>).<span class="fn">map</span>(c <span class="op">=></span> {
+    <span class="kw">const</span> code = c.<span class="fn">charCodeAt</span>(<span class="num">0</span>);
+    <span class="kw">if</span> (code >= <span class="num">65</span> <span class="op">&&</span> code <= <span class="num">90</span>)  <span class="cm">// Majuscules A-Z</span>
+      <span class="kw">return</span> String.<span class="fn">fromCharCode</span>((code - <span class="num">65</span> + k) <span class="op">%</span> <span class="num">26</span> + <span class="num">65</span>);
+    <span class="kw">if</span> (code >= <span class="num">97</span> <span class="op">&&</span> code <= <span class="num">122</span>) <span class="cm">// Minuscules a-z</span>
+      <span class="kw">return</span> String.<span class="fn">fromCharCode</span>((code - <span class="num">97</span> + k) <span class="op">%</span> <span class="num">26</span> + <span class="num">97</span>);
+    <span class="kw">return</span> c;
+  }).<span class="fn">join</span>(<span class="str">''</span>);
+}
+
+<span class="cm">// Propriété clé : décalage cyclique — après 26 = retour au départ</span>
+<span class="cm">// caesar("Z", 1) → "A"  parce que  (25 + 1) % 26 = 0</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 2 : EFFET AVALANCHE ───────────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-sec);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Visualiseur effet avalanche — Hachage</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Deux chaînes quasiment identiques produisent des hachages radicalement différents. Ce projet rend visible, bit par bit, pourquoi une fonction de hachage est non inversible et résistante aux collisions.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sec">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Fonction de hachage</span>
+        <span class="badge badge--lab">Effet avalanche</span>
+        <span class="badge badge--lab">Représentation binaire</span>
+        <span class="badge badge--lab">Diffusion bit-à-bit</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Afficher les deux hash hexadécimaux en les alignant caractère par caractère</li>
+        <li>Colorier chaque nibble (4 bits) différent pour rendre l'avalanche visible</li>
+        <li>Calculer et afficher le pourcentage de bits différents en temps réel</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(167,139,250,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initAvalanche)">
+          ▶ Voir la démo — Tapez deux chaînes similaires
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-controls" style="flex-direction:column; gap:.75rem;">
+            <div class="control-group" style="width:100%;">
+              <label>Chaîne A</label>
+              <input type="text" class="hash-input" id="av-input-a"
+                     value="Bonjour le monde" oninput="updateAvalanche()" />
+            </div>
+            <div class="control-group" style="width:100%;">
+              <label>Chaîne B (modifiez un seul caractère)</label>
+              <input type="text" class="hash-input" id="av-input-b"
+                     value="bonjour le monde" oninput="updateAvalanche()" />
+            </div>
+          </div>
+
+          <div class="demo-canvas-wrap" style="border-radius:0;">
+            <canvas id="canvas-avalanche" width="560" height="160"
+                    style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+
+          <div class="hash-display" id="av-hash-a">
+            Hash A : <span>—</span>
+          </div>
+          <div class="hash-display" id="av-hash-b">
+            Hash B : <span>—</span>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__label">Bits différents</span>
+              <span class="metric__value" id="av-diff-bits" style="color:#f97316;">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">% de différence</span>
+              <span class="metric__value" id="av-diff-pct" style="color:#f97316;">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Chars différents (input)</span>
+              <span class="metric__value" id="av-diff-chars" style="color:var(--text-mid); font-size:.9rem;">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">djb2 — hash minimaliste démontrable</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// djb2 : hash 32-bit simple, suffisant pour démontrer l'effet avalanche</span>
+<span class="kw">function</span> <span class="fn">djb2</span>(str) {
+  <span class="kw">let</span> hash = <span class="num">5381</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < str.length; i++) {
+    <span class="cm">// hash = hash * 33 ^ charCode  (opération sur 32 bits)</span>
+    hash = ((hash << <span class="num">5</span>) + hash) ^ str.<span class="fn">charCodeAt</span>(i);
+    hash = hash | <span class="num">0</span>; <span class="cm">// garder sur 32 bits</span>
+  }
+  <span class="kw">return</span> (hash >>> <span class="num">0</span>).<span class="fn">toString</span>(<span class="num">16</span>).<span class="fn">padStart</span>(<span class="num">8</span>, <span class="str">'0'</span>);
+}
+
+<span class="cm">// Comparer bit-à-bit deux hash pour mesurer l'effet avalanche</span>
+<span class="kw">function</span> <span class="fn">bitDiff</span>(hexA, hexB) {
+  <span class="kw">let</span> diff = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < hexA.length; i++) {
+    <span class="kw">const</span> a = parseInt(hexA[i], <span class="num">16</span>), b = parseInt(hexB[i], <span class="num">16</span>);
+    <span class="kw">let</span> xor = a ^ b;
+    <span class="kw">while</span> (xor) { diff += xor & <span class="num">1</span>; xor >>= <span class="num">1</span>; } <span class="cm">// popcount</span>
+  }
+  <span class="kw">return</span> diff; <span class="cm">// ≈ 50% des bits pour une bonne fonction de hachage</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 3 : RÉSEAU DE DÉPENDANCES ─────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid var(--pole-sec);">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Visualisation réseau de dépendances</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Modéliser les imports entre modules JavaScript comme un graphe orienté. Détecter les cycles (imports circulaires), calculer l'ordre topologique, identifier les nœuds critiques. Le problème que npm résout à chaque <code>npm install</code>.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sec">★★</span>
+          <span class="badge badge--tronc">Recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Graphe orienté</span>
+        <span class="badge badge--lab">Détection de cycles</span>
+        <span class="badge badge--lab">Tri topologique</span>
+        <span class="badge badge--lab">DFS (parcours profondeur)</span>
+      </div>
+
+      <ul class="challenges">
+        <li>Implémenter un DFS pour détecter les cycles et mettre en évidence les arêtes problématiques</li>
+        <li>Calculer et visualiser un tri topologique (ordre d'import valide)</li>
+        <li>Permettre l'ajout/suppression de dépendances au clic pour observer les effets</li>
+      </ul>
+
+      <div class="accordion" style="margin-top:1rem; border-color:rgba(167,139,250,.25);">
+        <button class="accordion__trigger" aria-expanded="false"
+                onclick="handleDemoToggle(event, this, initDepGraph)">
+          ▶ Voir la démo — Cliquez une arête pour créer un cycle
+          <span class="accordion__icon">▼</span>
+        </button>
+        <div class="accordion__body">
+          <div class="demo-canvas-wrap">
+            <canvas id="canvas-depgraph" width="560" height="320"
+                    style="width:100%; height:auto; display:block;"></canvas>
+          </div>
+          <div class="demo-controls">
+            <button class="demo-btn" onclick="restartDepGraph()">↺ Nouveau graphe</button>
+            <button class="demo-btn" onclick="addCycleEdge()">⚠ Créer un cycle</button>
+            <button class="demo-btn" onclick="removeCycles()">✓ Résoudre cycles</button>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__label">Modules</span>
+              <span class="metric__value" id="dg-nodes" style="color:var(--pole-sec);">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Dépendances</span>
+              <span class="metric__value" id="dg-edges" style="color:var(--text-mid);">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Cycles détectés</span>
+              <span class="metric__value" id="dg-cycles" style="color:#f97171;">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Ordre topo</span>
+              <span class="metric__value" id="dg-topo" style="font-size:.72rem; color:var(--text-dim); max-width:220px; white-space:normal; line-height:1.4;">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel" style="margin-top:.75rem;">
+        <div class="code-panel__header">
+          <span class="code-panel__title">Détection de cycles — DFS coloré</span>
+          <button class="code-toggle">+ Voir le code</button>
+        </div>
+        <div class="code-panel__body">
+          <pre><span class="cm">// Algorithme DFS avec 3 couleurs : BLANC = non visité,</span>
+<span class="cm">// GRIS = en cours, NOIR = terminé</span>
+<span class="cm">// Un cycle existe si on rencontre un nœud GRIS depuis un nœud GRIS</span>
+<span class="kw">function</span> <span class="fn">detectCycles</span>(graph) {
+  <span class="kw">const</span> color = {}; <span class="cm">// 'white' | 'gray' | 'black'</span>
+  <span class="kw">const</span> cycles = [];
+
+  <span class="kw">function</span> <span class="fn">dfs</span>(node) {
+    color[node] = <span class="str">'gray'</span>;
+    <span class="kw">for</span> (<span class="kw">const</span> neighbor <span class="kw">of</span> graph[node] <span class="op">||</span> []) {
+      <span class="kw">if</span> (color[neighbor] <span class="op">===</span> <span class="str">'gray'</span>) {
+        cycles.<span class="fn">push</span>([node, neighbor]); <span class="cm">// ← arête de cycle trouvée</span>
+      } <span class="kw">else if</span> (!color[neighbor]) {
+        <span class="fn">dfs</span>(neighbor);
+      }
+    }
+    color[node] = <span class="str">'black'</span>;
+  }
+
+  Object.<span class="fn">keys</span>(graph).<span class="fn">forEach</span>(n <span class="op">=></span> { <span class="kw">if</span> (!color[n]) <span class="fn">dfs</span>(n); });
+  <span class="kw">return</span> cycles;
+}
+
+<span class="cm">// Tri topologique (Kahn) : ordre d'import garanti sans cycle</span>
+<span class="kw">function</span> <span class="fn">topoSort</span>(graph) {
+  <span class="kw">const</span> inDegree = {};
+  Object.<span class="fn">keys</span>(graph).<span class="fn">forEach</span>(n <span class="op">=></span> {
+    inDegree[n] = inDegree[n] || <span class="num">0</span>;
+    (graph[n] || []).<span class="fn">forEach</span>(nb <span class="op">=></span> inDegree[nb] = (inDegree[nb] || <span class="num">0</span>) + <span class="num">1</span>);
+  });
+  <span class="kw">const</span> queue  = Object.<span class="fn">keys</span>(inDegree).<span class="fn">filter</span>(n <span class="op">=></span> inDegree[n] <span class="op">===</span> <span class="num">0</span>);
+  <span class="kw">const</span> result = [];
+  <span class="kw">while</span> (queue.length) {
+    <span class="kw">const</span> n = queue.<span class="fn">shift</span>(); result.<span class="fn">push</span>(n);
+    (graph[n] || []).<span class="fn">forEach</span>(nb <span class="op">=></span> { <span class="kw">if</span> (--inDegree[nb] <span class="op">===</span> <span class="num">0</span>) queue.<span class="fn">push</span>(nb); });
+  }
+  <span class="kw">return</span> result;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PROJET 4 : RSA (HORS MODULE) ─────────────── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid rgba(239,68,68,.4); opacity:.85;">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Démonstrateur RSA simplifié</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Visualiser le chiffrement asymétrique RSA — génération de clés, chiffrement par exponentiation modulaire, déchiffrement. Le fondement de tout HTTPS.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sec">★★★</span>
+          <span class="badge--hors">⚠ Hors module recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Exponentiation modulaire</span>
+        <span class="badge badge--lab">Nombres premiers</span>
+        <span class="badge badge--lab">Fonction d'Euler φ(n)</span>
+        <span class="badge badge--lab">PGCD (Euclide)</span>
+      </div>
+
+      <div class="warn-box">
+        <strong>Pourquoi hors module ?</strong> RSA nécessite la fonction d'Euler φ(n), l'inverse modulaire (algorithme d'Euclide étendu) et la gestion de grands entiers qui dépassent <code>Number.MAX_SAFE_INTEGER</code> en JavaScript — ce qui implique <code>BigInt</code> ou une bibliothèque arithmétique. La beauté mathématique est réelle, mais la mise en œuvre pédagogique correcte est hors scope. Une version ultra-simplifiée avec des petits nombres premiers (p=3, q=11) est pédagogiquement valide mais doit être clairement présentée comme non représentative de la vraie sécurité.
+      </div>
+    </div>
+
+    <!-- ─── PROJET 5 : CYCLES GRAPHE (HORS MODULE) ───── -->
+    <div class="card" style="margin-bottom:1rem; border-top:2px solid rgba(239,68,68,.4); opacity:.85;">
+      <div class="project-header">
+        <div>
+          <div class="project-title">Visualiseur de cycles dans un graphe</div>
+          <p style="font-size:.88rem; color:var(--text-mid); margin-top:.3rem;">
+            Détecter et mettre en évidence tous les cycles d'un graphe orienté quelconque — avec animation de l'algorithme de Tarjan pour les composantes fortement connexes.
+          </p>
+        </div>
+        <div class="project-meta">
+          <span class="badge badge--sec">★★★</span>
+          <span class="badge--hors">⚠ Hors module recommandé</span>
+        </div>
+      </div>
+
+      <div class="notions">
+        <span class="badge badge--lab">Algorithme de Tarjan (SCC)</span>
+        <span class="badge badge--lab">Pile d'appels récursifs</span>
+        <span class="badge badge--lab">Index de découverte</span>
+      </div>
+
+      <div class="warn-box">
+        <strong>Pourquoi hors module ?</strong> L'algorithme de Tarjan pour les composantes fortement connexes (Strongly Connected Components) implique une gestion fine d'une pile, d'indices de découverte et de "lowlink" — notions algorithmiques avancées bien au-delà du tronc commun. La détection de cycles simple (démo dans le projet 3) est suffisante pour couvrir ce concept pédagogiquement.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     RAPPEL PÉDAGOGIQUE
+═══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Rappel — Ce que doit contenir tout projet</p>
+    <div class="card">
+      <p style="margin-bottom:1rem; font-size:.9rem;">
+        Ce pôle est conceptuellement dense. La tentation est d'implémenter une bibliothèque crypto toute faite sans en comprendre le fonctionnement. <strong>La maîtrise du niveau choisi est toujours préférée à la complexité brute.</strong>
+      </p>
+      <div class="recall-grid">
+        <div class="recall-item">Modèle mathématique explicite</div>
+        <div class="recall-item">Visualisation cohérente avec le modèle</div>
+        <div class="recall-item">Page "Les maths derrière"</div>
+        <div class="recall-item">Schéma clair du système</div>
+        <div class="recall-item">Distinction modèle / algo / code</div>
+        <div class="recall-item">Paramètre interactif exposé</div>
+      </div>
+      <div class="concept-box pole" style="margin-top:1.25rem; border-left-color:var(--pole-sec);">
+        <div class="concept-box__formula" style="color:var(--pole-sec);">« La sécurité n'est pas un secret — c'est une propriété mathématique. »</div>
+        <p>Votre soutenance doit pouvoir répondre à : <em>"Quelle propriété mathématique rend cette opération difficile à inverser — et pourquoi ?"</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · Mathématiques appliquées au développement web</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   UTILITAIRES
+═══════════════════════════════════════════════════════════════════════ */
+/* ── Fix conflit utils.js initAccordions ─────────────────────────────
+   utils.js attache un addEventListener sur .accordion__trigger après
+   parsing. Le onclick inline tire en premier : on stoppe la propagation
+   avant que le listener de utils.js ne referme le panneau.
+──────────────────────────────────────────────────────────────────── */
+function handleDemoToggle(e, btn, fn) {
+  e.stopImmediatePropagation();
+  toggleDemo(btn, fn);
+}
+
+const demoAnimIds = {};
+
+function stopDemo(key) {
+  if (demoAnimIds[key]) { cancelAnimationFrame(demoAnimIds[key]); demoAnimIds[key] = null; }
+}
+
+function toggleDemo(btn, initFn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+  btn.querySelector('.accordion__icon').style.transform = isOpen ? 'rotate(180deg)' : '';
+  if (isOpen) setTimeout(() => initFn(), 60);
+}
+
+function setupDemoCanvas(id) {
+  const canvas = document.getElementById(id);
+  const dpr    = window.devicePixelRatio || 1;
+  const W      = canvas.clientWidth || 560;
+  const H      = canvas.clientHeight || 300;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas, ctx, W, H };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 1 — MODULO / HORLOGE
+═══════════════════════════════════════════════════════════════════════ */
+let moduloAnimRunning = false, moduloAnimA = 0;
+
+function initModulo() {
+  stopDemo('modulo');
+  moduloAnimRunning = false;
+  document.getElementById('mod-anim-btn').textContent = '▶ Animer';
+  renderModulo();
+}
+
+function renderModulo() {
+  const { ctx, W, H } = setupDemoCanvas('canvas-modulo');
+  const n = parseInt(document.getElementById('mod-n').value);
+  const a = parseInt(document.getElementById('mod-a').value);
+  const r = ((a % n) + n) % n;
+  const q = Math.floor(a / n);
+
+  document.getElementById('mod-result').textContent   = r;
+  document.getElementById('mod-quotient').textContent = q;
+  document.getElementById('mod-formula').textContent  = `${a} = ${q} × ${n} + ${r}`;
+
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W * 0.38, cy = H / 2;
+  const radius = Math.min(cx, cy) * 0.78;
+
+  // Cercle de fond
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(167,139,250,.08)';
+  ctx.lineWidth = 16;
+  ctx.stroke();
+
+  // Arc coloré : combien de fois a fait le tour ?
+  const fullTurns = q;
+  // Fond arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 8, -Math.PI/2, -Math.PI/2 + Math.PI * 2, false);
+  ctx.strokeStyle = 'rgba(167,139,250,.06)';
+  ctx.lineWidth = 12; ctx.stroke();
+
+  // Arc du reste
+  if (r > 0) {
+    const startAngle = -Math.PI / 2;
+    const endAngle   = startAngle + (r / n) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 8, startAngle, endAngle);
+    ctx.strokeStyle = 'rgba(167,139,250,.75)';
+    ctx.lineWidth = 12; ctx.stroke();
+  }
+
+  // Ticks pour chaque position modulo n
+  for (let i = 0; i < n; i++) {
+    const angle = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    const isHighlighted = i === r;
+    const isMultiple    = i === 0 && a >= n;
+
+    const innerR = isHighlighted ? radius - 10 : radius - 6;
+    const outerR = radius + 2;
+    const tx1 = cx + Math.cos(angle) * innerR;
+    const ty1 = cy + Math.sin(angle) * innerR;
+    const tx2 = cx + Math.cos(angle) * outerR;
+    const ty2 = cy + Math.sin(angle) * outerR;
+
+    ctx.beginPath(); ctx.moveTo(tx1, ty1); ctx.lineTo(tx2, ty2);
+    ctx.strokeStyle = isHighlighted ? '#a78bfa' : 'rgba(107,112,153,0.4)';
+    ctx.lineWidth = isHighlighted ? 2.5 : 1;
+    ctx.stroke();
+
+    // Label
+    const labelR = radius - 22;
+    const lx = cx + Math.cos(angle) * labelR;
+    const ly = cy + Math.sin(angle) * labelR;
+    ctx.font = isHighlighted ? 'bold 13px IBM Plex Mono' : '11px IBM Plex Mono';
+    ctx.fillStyle = isHighlighted ? '#c4b5fd' : 'rgba(107,112,153,0.6)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(i, lx, ly);
+  }
+
+  // Aiguille (pointant vers r)
+  const needleAngle = -Math.PI / 2 + (r / n) * Math.PI * 2;
+  const nx = cx + Math.cos(needleAngle) * (radius - 32);
+  const ny = cy + Math.sin(needleAngle) * (radius - 32);
+
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(nx, ny);
+  ctx.strokeStyle = '#a78bfa';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Tête de flèche
+  const headSize = 7;
+  const angle2   = needleAngle;
+  ctx.beginPath();
+  ctx.moveTo(nx, ny);
+  ctx.lineTo(nx - headSize * Math.cos(angle2 - 0.4), ny - headSize * Math.sin(angle2 - 0.4));
+  ctx.lineTo(nx - headSize * Math.cos(angle2 + 0.4), ny - headSize * Math.sin(angle2 + 0.4));
+  ctx.closePath();
+  ctx.fillStyle = '#a78bfa'; ctx.fill();
+
+  // Centre
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#a78bfa'; ctx.fill();
+
+  // Panneau info droite
+  const px = W * 0.65, py = H * 0.2;
+  ctx.font = '13px IBM Plex Mono';
+  ctx.textAlign = 'left';
+
+  const lines = [
+    { label: 'a       = ', val: String(a),   color: '#dde1f0' },
+    { label: 'n       = ', val: String(n),   color: '#dde1f0' },
+    { label: 'a mod n = ', val: String(r),   color: '#a78bfa' },
+    { label: 'quotient= ', val: String(q),   color: '#9fa3c0' },
+  ];
+  lines.forEach((l, i) => {
+    ctx.fillStyle = 'rgba(107,112,153,0.7)';
+    ctx.fillText(l.label, px, py + i * 26);
+    ctx.fillStyle = l.color;
+    ctx.fillText(l.val, px + 110, py + i * 26);
+  });
+
+  // César
+  if (a <= 200) {
+    const msg = 'HELLO';
+    const shifted = msg.split('').map(c => {
+      const code = c.charCodeAt(0) - 65;
+      return String.fromCharCode(((code + r) % 26) + 65);
+    }).join('');
+    ctx.fillStyle = 'rgba(107,112,153,0.5)';
+    ctx.font = '11px IBM Plex Mono';
+    ctx.fillText(`César : ${msg} → ${shifted}`, px, py + 4 * 26 + 16);
+  }
+}
+
+function resetModulo() {
+  document.getElementById('mod-a').value = 0;
+  document.getElementById('mod-a-val').textContent = '0';
+  moduloAnimRunning = false;
+  document.getElementById('mod-anim-btn').textContent = '▶ Animer';
+  renderModulo();
+}
+
+function toggleModuloAnim() {
+  moduloAnimRunning = !moduloAnimRunning;
+  document.getElementById('mod-anim-btn').textContent = moduloAnimRunning ? '⏸ Pause' : '▶ Animer';
+  if (moduloAnimRunning) runModuloAnim();
+}
+
+function runModuloAnim() {
+  if (!moduloAnimRunning) return;
+  const slider = document.getElementById('mod-a');
+  const step   = parseInt(document.getElementById('mod-step').value);
+  let val = parseInt(slider.value) + step;
+  if (val > 200) val = 0;
+  slider.value = val;
+  document.getElementById('mod-a-val').textContent = val;
+  renderModulo();
+  demoAnimIds['modulo'] = requestAnimationFrame(() => setTimeout(runModuloAnim, 80));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 2 — EFFET AVALANCHE
+═══════════════════════════════════════════════════════════════════════ */
+function djb2(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+    hash = hash | 0;
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+// Hash 64-bit simulé : deux passes djb2 avec seeds différents
+function hash64(str) {
+  const h1 = djb2(str);
+  const h2 = djb2(str.split('').reverse().join('') + str.length);
+  return h1 + h2;
+}
+
+function hexToBits(hex) {
+  return hex.split('').map(h => parseInt(h, 16).toString(2).padStart(4, '0')).join('');
+}
+
+function initAvalanche() {
+  updateAvalanche();
+}
+
+function updateAvalanche() {
+  const a = document.getElementById('av-input-a')?.value || '';
+  const b = document.getElementById('av-input-b')?.value || '';
+  const ha = hash64(a);
+  const hb = hash64(b);
+
+  document.getElementById('av-hash-a').innerHTML = `Hash A : <span>${ha}</span>`;
+  document.getElementById('av-hash-b').innerHTML = `Hash B : <span>${hb}</span>`;
+
+  const bitsA = hexToBits(ha);
+  const bitsB = hexToBits(hb);
+  let diffBits = 0;
+  for (let i = 0; i < bitsA.length; i++) if (bitsA[i] !== bitsB[i]) diffBits++;
+
+  const pct = ((diffBits / bitsA.length) * 100).toFixed(1);
+  let charDiff = 0;
+  const maxLen = Math.max(a.length, b.length);
+  for (let i = 0; i < maxLen; i++) if ((a[i] || '') !== (b[i] || '')) charDiff++;
+
+  document.getElementById('av-diff-bits').textContent  = diffBits + ' / ' + bitsA.length;
+  document.getElementById('av-diff-pct').textContent   = pct + '%';
+  document.getElementById('av-diff-chars').textContent = charDiff + ' char(s) différent(s)';
+
+  // Canvas : visualisation bit-à-bit
+  const { ctx, W, H } = setupDemoCanvas('canvas-avalanche');
+
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, W, H);
+
+  const cols   = bitsA.length; // 64
+  const cellW  = (W - 32) / cols;
+  const cellH  = (H - 48) / 2;
+  const startX = 16;
+
+  // Label
+  ctx.font = '11px IBM Plex Mono'; ctx.textAlign = 'left';
+
+  ['A', 'B'].forEach((label, row) => {
+    const bits  = row === 0 ? bitsA : bitsB;
+    const oPos  = row === 0 ? bitsB : bitsA;
+    const y0    = 24 + row * (cellH + 12);
+
+    ctx.fillStyle = 'rgba(167,139,250,0.6)';
+    ctx.fillText(`Hash ${label}`, startX, y0 - 6);
+
+    bits.split('').forEach((bit, i) => {
+      const isDiff = bit !== oPos[i];
+      const x = startX + i * cellW;
+      const y = y0;
+
+      ctx.fillStyle = isDiff
+        ? `rgba(249,115,22,${0.3 + Math.random() * 0.2})`
+        : 'rgba(167,139,250,0.1)';
+      ctx.fillRect(x + 0.5, y, cellW - 1, cellH - 2);
+
+      if (cellW > 6) {
+        ctx.fillStyle = isDiff ? '#fed7aa' : 'rgba(167,139,250,0.5)';
+        ctx.font = `${Math.max(7, cellW * 0.7)}px IBM Plex Mono`;
+        ctx.textAlign = 'center';
+        ctx.fillText(bit, x + cellW / 2, y + cellH / 2 + 3);
+      }
+    });
+  });
+
+  // Ligne de connexion entre bits différents (traits verticaux)
+  const midY = 24 + cellH + 6;
+  for (let i = 0; i < bitsA.length; i++) {
+    if (bitsA[i] !== bitsB[i]) {
+      const x = startX + i * cellW + cellW / 2;
+      ctx.beginPath();
+      ctx.moveTo(x, 24 + cellH - 2);
+      ctx.lineTo(x, midY + 10);
+      ctx.strokeStyle = 'rgba(249,115,22,0.3)';
+      ctx.lineWidth   = cellW > 4 ? 1 : 0.5;
+      ctx.stroke();
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DÉMO 3 — GRAPHE DE DÉPENDANCES
+═══════════════════════════════════════════════════════════════════════ */
+const MODULE_NAMES = [
+  'index.js', 'app.js', 'router.js', 'utils.js', 'auth.js',
+  'db.js', 'config.js', 'api.js', 'models.js', 'helpers.js'
+];
+
+let dgNodes  = [];
+let dgEdges  = [];
+let dgCycles = [];
+let dgDragging = null;
+
+function initDepGraph() {
+  stopDemo('depgraph');
+  const { W, H } = setupDemoCanvas('canvas-depgraph');
+
+  // Disposition en cercle + centre
+  const n = 8;
+  dgNodes = MODULE_NAMES.slice(0, n).map((name, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const r     = Math.min(W, H) * 0.34;
+    return {
+      id: i, name,
+      x: W / 2 + Math.cos(angle) * r,
+      y: H / 2 + Math.sin(angle) * r,
+      vx: 0, vy: 0
+    };
+  });
+
+  // Graphe acyclique de base
+  dgEdges = [
+    [0, 1], [0, 2], [1, 3], [1, 4],
+    [2, 5], [3, 6], [4, 6], [5, 7],
+    [6, 7], [2, 3]
+  ];
+  dgCycles = [];
+
+  updateDepGraph();
+  drawDepGraph();
+
+  // Drag & drop
+  const canvas = document.getElementById('canvas-depgraph');
+  canvas.onmousedown = e => {
+    const { x, y } = canvasPos(e, canvas);
+    dgDragging = dgNodes.find(n => Math.hypot(n.x - x, n.y - y) < 18);
+  };
+  canvas.onmousemove = e => {
+    if (!dgDragging) return;
+    const { x, y } = canvasPos(e, canvas);
+    dgDragging.x = x; dgDragging.y = y;
+    drawDepGraph();
+  };
+  canvas.onmouseup = canvas.onmouseleave = () => { dgDragging = null; };
+}
+
+function canvasPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  return {
+    x: (e.clientX - rect.left) * (W / rect.width),
+    y: (e.clientY - rect.top)  * (H / rect.height)
+  };
+}
+
+function updateDepGraph() {
+  // Construire graphe
+  const graph = {};
+  dgNodes.forEach(n => graph[n.id] = []);
+  dgEdges.forEach(([from, to]) => graph[from].push(to));
+
+  // Détection cycles (DFS coloré)
+  const color = {};
+  dgCycles = [];
+
+  function dfs(node, path) {
+    color[node] = 'gray';
+    for (const nb of graph[node] || []) {
+      if (color[nb] === 'gray') dgCycles.push([node, nb]);
+      else if (!color[nb]) dfs(nb, [...path, nb]);
+    }
+    color[node] = 'black';
+  }
+  dgNodes.forEach(n => { if (!color[n.id]) dfs(n.id, [n.id]); });
+
+  // Tri topologique (Kahn) — seulement si acyclique
+  let topo = '—';
+  if (dgCycles.length === 0) {
+    const inDeg = {};
+    dgNodes.forEach(n => inDeg[n.id] = 0);
+    dgEdges.forEach(([, to]) => inDeg[to] = (inDeg[to] || 0) + 1);
+    const queue  = dgNodes.filter(n => inDeg[n.id] === 0).map(n => n.id);
+    const result = [];
+    while (queue.length) {
+      const cur = queue.shift(); result.push(cur);
+      (graph[cur] || []).forEach(nb => {
+        inDeg[nb]--;
+        if (inDeg[nb] === 0) queue.push(nb);
+      });
+    }
+    topo = result.map(id => dgNodes[id]?.name.replace('.js', '')).join(' → ');
+  }
+
+  document.getElementById('dg-nodes').textContent  = dgNodes.length;
+  document.getElementById('dg-edges').textContent  = dgEdges.length;
+  document.getElementById('dg-cycles').textContent = dgCycles.length;
+  document.getElementById('dg-topo').textContent   = topo;
+}
+
+function drawDepGraph() {
+  const { ctx, W, H } = setupDemoCanvas('canvas-depgraph');
+
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grille subtile
+  ctx.strokeStyle = 'rgba(31,31,58,0.4)'; ctx.lineWidth = 0.5;
+  for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Construire ensemble de cycles
+  const cycleSet = new Set(dgCycles.map(([a,b]) => `${a}-${b}`));
+
+  // Arêtes
+  dgEdges.forEach(([from, to]) => {
+    const a = dgNodes[from], b = dgNodes[to];
+    if (!a || !b) return;
+    const isCycle = cycleSet.has(`${from}-${to}`);
+
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d  = Math.hypot(dx, dy) || 1;
+    const nx = dx / d, ny = dy / d;
+
+    // Décalage léger pour éviter superposition
+    const ox = -ny * 3, oy = nx * 3;
+
+    const sx = a.x + nx * 16 + ox, sy = a.y + ny * 16 + oy;
+    const ex = b.x - nx * 16 + ox, ey = b.y - ny * 16 + oy;
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+    ctx.strokeStyle = isCycle ? 'rgba(248,113,113,0.8)' : 'rgba(167,139,250,0.35)';
+    ctx.lineWidth   = isCycle ? 2 : 1.5;
+    if (isCycle) ctx.setLineDash([5, 3]); else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Tête de flèche
+    const headLen = 8, headAngle = 0.4;
+    const angle   = Math.atan2(ey - sy, ex - sx);
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - headLen * Math.cos(angle - headAngle), ey - headLen * Math.sin(angle - headAngle));
+    ctx.lineTo(ex - headLen * Math.cos(angle + headAngle), ey - headLen * Math.sin(angle + headAngle));
+    ctx.closePath();
+    ctx.fillStyle = isCycle ? 'rgba(248,113,113,0.8)' : 'rgba(167,139,250,0.5)';
+    ctx.fill();
+  });
+
+  // Nœuds
+  dgNodes.forEach(node => {
+    const hasCycle = dgCycles.some(([a,b]) => a === node.id || b === node.id);
+
+    // Halo si cycle
+    if (hasCycle) {
+      ctx.beginPath(); ctx.arc(node.x, node.y, 22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(248,113,113,0.12)'; ctx.fill();
+    }
+
+    // Cercle
+    ctx.beginPath(); ctx.arc(node.x, node.y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = hasCycle ? 'rgba(248,113,113,0.15)' : 'rgba(167,139,250,0.12)';
+    ctx.fill();
+    ctx.strokeStyle = hasCycle ? '#f87171' : 'rgba(167,139,250,0.6)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Label
+    const shortName = node.name.replace('.js', '');
+    ctx.font = '10px IBM Plex Mono';
+    ctx.fillStyle = hasCycle ? '#fca5a5' : '#c4b5fd';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(shortName, node.x, node.y);
+  });
+
+  // Légende
+  ctx.textAlign = 'left'; ctx.font = '10px IBM Plex Mono';
+  ctx.fillStyle = 'rgba(167,139,250,0.5)';
+  ctx.fillText('─ Dépendance normale', 12, H - 28);
+  ctx.strokeStyle = '#f87171'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(12, H - 12); ctx.lineTo(30, H - 12); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#f87171'; ctx.fillText(' Cycle détecté', 30, H - 12);
+}
+
+function addCycleEdge() {
+  // Ajouter une arête qui crée un cycle (7 → 0)
+  if (!dgEdges.some(([a,b]) => a === 7 && b === 0)) {
+    dgEdges.push([7, 0]);
+  }
+  updateDepGraph();
+  drawDepGraph();
+}
+
+function removeCycles() {
+  // Supprimer les arêtes cycliques
+  dgCycles.forEach(([a, b]) => {
+    dgEdges = dgEdges.filter(([x, y]) => !(x === a && y === b));
+  });
+  updateDepGraph();
+  drawDepGraph();
+}
+
+function restartDepGraph() { initDepGraph(); }
+
+</script>
+</body>
+</html>
