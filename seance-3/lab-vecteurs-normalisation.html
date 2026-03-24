@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab — Vecteurs &amp; normalisation · Séance 3 · Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    .concept-step{display:flex;gap:1rem;align-items:flex-start;padding:.9rem 0;border-bottom:1px solid var(--border);}
+    .concept-step:last-child{border-bottom:none;}
+    .concept-step__n{font-family:var(--font-code);font-size:.72rem;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,229,212,.2);padding:.2rem .5rem;border-radius:5px;flex-shrink:0;margin-top:.1rem;}
+    .concept-step__body{font-size:.88rem;color:var(--text-mid);line-height:1.6;}
+    .concept-step__body strong{color:var(--text);}
+    .mode-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1rem;}
+    .mode-btn{flex:1;padding:.5rem .3rem;font-family:var(--font-code);font-size:.71rem;background:var(--bg-3);border:none;cursor:pointer;color:var(--text-dim);transition:background .2s,color .2s;}
+    .mode-btn.active{background:var(--cyan-dim);color:var(--cyan);}
+    .mode-btn:not(:last-child){border-right:1px solid var(--border);}
+    .bug-box{background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.2);border-left:3px solid var(--pole-sim);border-radius:0 var(--radius) var(--radius) 0;padding:.85rem 1.1rem;font-size:.85rem;color:var(--text-mid);margin-top:.75rem;}
+    .bug-box strong{color:var(--pole-sim);}
+    .vec-readout{font-family:var(--font-code);font-size:.82rem;color:var(--text-mid);line-height:2;padding:.65rem 1rem;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius);margin-top:.5rem;}
+    .vec-readout .val{color:var(--cyan);}
+  </style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand"><span class="site-nav__brand-dot"></span>Math Lab</div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="index.html" class="active">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 3 · Lab 3 · Brique 3 — Vecteur</div>
+    <h1 class="page-header__title">Vecteurs &amp; normalisation</h1>
+    <p class="page-header__subtitle">Séparer "dans quelle direction ?" de "à quelle vitesse ?". Comprendre pourquoi normaliser — et découvrir le bug classique de vitesse diagonale.</p>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;">
+      <span class="badge badge--geo">Brique 3 · Vecteur</span>
+      <span class="badge badge--lab">Norme · Direction</span>
+      <span class="badge badge--lab">Normalisation</span>
+      <span class="badge badge--lab">Agent · Souris</span>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="concept-box" style="margin-bottom:1.5rem;">
+      <div class="concept-box__formula">v̂ = v⃗ / ‖v⃗‖ &nbsp;·&nbsp; ‖v̂‖ = 1</div>
+      <p>Normaliser un vecteur, c'est lui retirer son intensité pour ne garder que sa <strong>direction pure</strong>. On peut ensuite multiplier par la vitesse souhaitée.</p>
+    </div>
+
+    <div class="lab-layout">
+      <!-- Canvas -->
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-vec" style="width:100%;display:block;"></canvas>
+          <div class="canvas-wrap__label" id="canvas-label">Mode : visualisation vecteur</div>
+        </div>
+        <div class="controls" style="margin-top:.75rem;border-radius:var(--radius-lg);border:1px solid var(--border);">
+          <div class="control-group" id="cg-speed">
+            <label>Vitesse <span class="val-display" id="val-speed">3.0</span></label>
+            <input type="range" id="ctrl-speed" min="10" max="80" value="30"
+                   oninput="document.getElementById('val-speed').textContent=(this.value/10).toFixed(1)"/>
+          </div>
+          <div class="control-group" id="cg-diag" style="display:none;">
+            <label>Mode</label>
+            <select id="ctrl-diag" onchange="diagMode=this.value" style="background:var(--bg-2);border:1px solid var(--border-2);border-radius:6px;padding:.3rem .6rem;font-family:var(--font-code);font-size:.8rem;color:var(--text);">
+              <option value="raw">Sans normalisation (bugué)</option>
+              <option value="norm">Avec normalisation (corrigé)</option>
+            </select>
+          </div>
+          <div class="control-group" id="cg-agents" style="display:none;">
+            <label>Agents <span class="val-display" id="val-agents">5</span></label>
+            <input type="range" id="ctrl-agents" min="2" max="12" value="5"
+                   oninput="document.getElementById('val-agents').textContent=this.value;initMulti()"/>
+          </div>
+        </div>
+        <div class="vec-readout" id="vec-readout">
+          v⃗ &nbsp;= ( <span class="val" id="r-vx">—</span> , <span class="val" id="r-vy">—</span> )<br>
+          ‖v⃗‖ = <span class="val" id="r-norm">—</span><br>
+          v̂ &nbsp;= ( <span class="val" id="r-nx">—</span> , <span class="val" id="r-ny">—</span> )
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="btn-vec"   onclick="setMode('vec')">Vecteur</button>
+          <button class="mode-btn"        id="btn-agent" onclick="setMode('agent')">Agent</button>
+          <button class="mode-btn"        id="btn-diag"  onclick="setMode('diag')">Bug diag.</button>
+          <button class="mode-btn"        id="btn-multi" onclick="setMode('multi')">Multi</button>
+        </div>
+
+        <div class="concept-step">
+          <span class="concept-step__n">01</span>
+          <div class="concept-step__body">
+            <strong>Direction + intensité</strong> — v⃗ = (3,4) pointe dans une direction ET a une norme ‖v⃗‖ = √(9+16) = 5. La normalisation isole la direction (longueur = 1).
+          </div>
+        </div>
+        <div class="concept-step">
+          <span class="concept-step__n">02</span>
+          <div class="concept-step__body">
+            <strong>Agent vers la souris</strong> — calculer la direction, normaliser, multiplier par la vitesse voulue. Sans normalisation, l'agent irait plus vite quand la cible est loin.
+          </div>
+        </div>
+        <div class="concept-step">
+          <span class="concept-step__n">03</span>
+          <div class="concept-step__body">
+            <strong>Le bug diagonal</strong> — sans normalisation, (1,1) a une norme √2 ≈ 1,41. L'agent va <strong>41% plus vite en diagonale</strong> qu'en ligne droite. Bug classique de jeux vidéo.
+          </div>
+        </div>
+        <div class="concept-step">
+          <span class="concept-step__n">04</span>
+          <div class="concept-step__body">
+            <strong>Formule complète :</strong>
+            <div class="formula" style="font-size:.83rem;margin:.4rem 0;">vel = normalize(cible − pos) × speed</div>
+            Quelle que soit la distance, l'agent avance toujours à la même vitesse.
+          </div>
+        </div>
+
+        <div class="bug-box">
+          <strong>Testez le bug !</strong> Passez en mode "Bug diag." et comparez le déplacement horizontal vs diagonal — la différence de vitesse est visible à l'œil nu.
+        </div>
+
+        <div class="code-panel" style="margin-top:1rem;">
+          <div class="code-panel__header">
+            <span class="code-panel__title">Normalisation &amp; agent</span>
+            <button class="code-toggle">+ Voir le code</button>
+          </div>
+          <div class="code-panel__body">
+            <pre><span class="kw">function</span> <span class="fn">normalize</span>(v) {
+  <span class="kw">const</span> length = Math.<span class="fn">sqrt</span>(v.x*v.x + v.y*v.y) || <span class="num">1</span>;
+  <span class="kw">return</span> { x: v.x / length, y: v.y / length };
+}
+
+<span class="cm">// Agent qui suit la souris à vitesse constante</span>
+<span class="kw">function</span> <span class="fn">moveToward</span>(agent, target, speed) {
+  <span class="kw">const</span> dir = <span class="fn">normalize</span>({
+    x: target.x - agent.x,
+    y: target.y - agent.y
+  });
+  agent.x += dir.x * speed;
+  agent.y += dir.y * speed;
+}
+
+<span class="cm">// Le bug diagonal sans normalisation :</span>
+<span class="cm">// norm({x:1,y:0}) = 1  → vitesse OK</span>
+<span class="cm">// norm({x:1,y:1}) = √2 ≈ 1.41 → 41% plus rapide !</span></pre>
+          </div>
+        </div>
+
+        <div class="accordion" style="margin-top:.75rem;">
+          <button class="accordion__trigger" aria-expanded="false">
+            ✦ Aller plus loin — Champ de vecteurs
+            <span class="accordion__icon">▼</span>
+          </button>
+          <div class="accordion__body">
+            <p style="font-size:.88rem;color:var(--text-mid);margin-bottom:.75rem;">Afficher la direction normalisée de chaque point de la grille vers la souris. Chaque flèche montre où irait un agent placé à cet endroit.</p>
+            <button onclick="setMode('field')" style="font-family:var(--font-code);font-size:.75rem;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,229,212,.25);padding:.35rem .8rem;border-radius:6px;cursor:pointer;">Activer le champ</button>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <p class="section-title" style="font-size:.68rem;">Questions de discussion</p>
+          <ul class="steps">
+            <li data-n="Q1">Après normalisation, la norme est toujours 1. Que se passe-t-il si on normalise le vecteur zéro (0,0) ?</li>
+            <li data-n="Q2">En mode "Bug diag." : calculez la vitesse réelle H, V et diagonale. Quelle est la différence exacte ?</li>
+            <li data-n="Q3">Pourquoi est-il utile de séparer direction et vitesse dans un moteur de jeu ou une simulation ?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · <a href="index.html">← Retour Séance 3</a></p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+let currentMode='vec', rafId=null, diagMode='raw';
+let mouse={x:0,y:0}, agent={x:0,y:0}, agents=[], vecPos={x:0,y:0};
+let diagAgents=[];
+
+function sc(){ const c=document.getElementById('canvas-vec'),dpr=window.devicePixelRatio||1,W=c.clientWidth||500,H=340;c.width=W*dpr;c.height=H*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return{ctx,W,H,c}; }
+function norm2(x,y){return Math.sqrt(x*x+y*y);}
+function nrm(x,y){const l=norm2(x,y)||1;return{x:x/l,y:y/l};}
+
+function bg(ctx,W,H){
+  ctx.fillStyle='#050510';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(31,31,58,0.5)';ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+
+function arrow(ctx,x1,y1,x2,y2,col,lw){
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),hs=9;
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-hs*Math.cos(a-.4),y2-hs*Math.sin(a-.4));ctx.lineTo(x2-hs*Math.cos(a+.4),y2-hs*Math.sin(a+.4));ctx.closePath();ctx.fillStyle=col;ctx.fill();
+}
+
+function upd(vx,vy){
+  const l=norm2(vx,vy),n=nrm(vx,vy);
+  document.getElementById('r-vx').textContent=vx.toFixed(1);
+  document.getElementById('r-vy').textContent=vy.toFixed(1);
+  document.getElementById('r-norm').textContent=l.toFixed(2);
+  document.getElementById('r-nx').textContent=n.x.toFixed(3);
+  document.getElementById('r-ny').textContent=n.y.toFixed(3);
+}
+
+/* VEC */
+function initVec(){
+  cancelRaf();
+  const{W,H,c}=sc();
+  vecPos={x:W/2+80,y:H/2-60};
+  show('none','none','none');
+  c.style.cursor='crosshair';
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),{W,H}=sc();vecPos.x=(e.clientX-r.left)*(W/r.width);vecPos.y=(e.clientY-r.top)*(H/r.height);renderVec();};
+  renderVec();
+}
+function renderVec(){
+  const{ctx,W,H}=sc();const ox=W/2,oy=H/2;bg(ctx,W,H);
+  ctx.strokeStyle='rgba(107,112,153,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
+  const vx=vecPos.x-ox,vy=vecPos.y-oy,l=norm2(vx,vy),n=nrm(vx,vy),nL=65;
+  arrow(ctx,ox,oy,vecPos.x,vecPos.y,'#00e5d4',2.5);
+  arrow(ctx,ox,oy,ox+n.x*nL,oy+n.y*nL,'#f97316',2);
+  ctx.beginPath();ctx.arc(ox,oy,nL,0,Math.PI*2);ctx.strokeStyle='rgba(249,115,22,0.15)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(ox,oy,5,0,Math.PI*2);ctx.fillStyle='#dde1f0';ctx.fill();
+  ctx.font='11px IBM Plex Mono';ctx.textAlign='left';ctx.fillStyle='rgba(0,229,212,0.6)';ctx.fillText('v⃗ (original)',vecPos.x+8,vecPos.y);
+  ctx.fillStyle='rgba(249,115,22,0.7)';ctx.fillText('v̂ (normalisé)',ox+n.x*nL+8,oy+n.y*nL);
+  ctx.fillStyle='rgba(107,112,153,0.5)';ctx.fillText('‖v⃗‖ = '+l.toFixed(1)+' px',12,H-16);
+  upd(vx,vy);
+}
+
+/* AGENT */
+function initAgent(){
+  cancelRaf();const{W,H,c}=sc();
+  agent={x:W/2,y:H/2};mouse={x:W*0.75,y:H*0.3};
+  show('flex','none','none');c.style.cursor='none';
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),{W,H}=sc();mouse.x=(e.clientX-r.left)*(W/r.width);mouse.y=(e.clientY-r.top)*(H/r.height);};
+  loopAgent();
+}
+function loopAgent(){
+  const{ctx,W,H}=sc();const speed=parseInt(document.getElementById('ctrl-speed').value)/10;
+  bg(ctx,W,H);
+  const dx=mouse.x-agent.x,dy=mouse.y-agent.y,d=norm2(dx,dy);
+  if(d>speed){const n=nrm(dx,dy);agent.x+=n.x*speed;agent.y+=n.y*speed;}
+  if(d>8){ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(0,229,212,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(agent.x,agent.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();ctx.setLineDash([]);}
+  if(d>8){const n=nrm(dx,dy);arrow(ctx,agent.x,agent.y,agent.x+n.x*40,agent.y+n.y*40,'#f97316',2);}
+  ctx.beginPath();ctx.arc(agent.x,agent.y,12,0,Math.PI*2);ctx.fillStyle='rgba(0,229,212,0.15)';ctx.fill();ctx.strokeStyle='#00e5d4';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(mouse.x-10,mouse.y);ctx.lineTo(mouse.x+10,mouse.y);ctx.moveTo(mouse.x,mouse.y-10);ctx.lineTo(mouse.x,mouse.y+10);ctx.strokeStyle='rgba(249,115,22,0.7)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(mouse.x,mouse.y,4,0,Math.PI*2);ctx.fillStyle='#f97316';ctx.fill();
+  ctx.font='11px IBM Plex Mono';ctx.textAlign='left';ctx.fillStyle='rgba(107,112,153,0.5)';ctx.fillText('distance : '+d.toFixed(0)+'px',12,H-16);ctx.fillText('vitesse : '+speed.toFixed(1)+' px/fr',12,H-30);
+  upd(dx,dy);
+  rafId=requestAnimationFrame(loopAgent);
+}
+
+/* DIAG BUG */
+function initDiag(){
+  cancelRaf();const{W,H}=sc();
+  diagAgents=[
+    {x:60,y:H/2,dx:1,dy:0,color:'#3b82f6',label:'Horizontal (1,0)'},
+    {x:W/2,y:60,dx:0,dy:1,color:'#10b981',label:'Vertical (0,1)'},
+    {x:60,y:60,dx:1,dy:1,color:'#f97316',label:'Diagonal (1,1)'},
+  ];
+  show('none','flex','none');const c=document.getElementById('canvas-vec');c.style.cursor='default';c.onmousemove=null;
+  loopDiag();
+}
+function loopDiag(){
+  const{ctx,W,H}=sc();bg(ctx,W,H);const sp=2,useN=diagMode==='norm';
+  diagAgents.forEach((a,i)=>{
+    const raw={x:a.dx*sp,y:a.dy*sp};
+    const vel=useN?{x:nrm(raw.x,raw.y).x*sp,y:nrm(raw.x,raw.y).y*sp}:raw;
+    a.x+=vel.x;a.y+=vel.y;
+    if(a.x>W-30)a.x=60;if(a.y>H-30)a.y=60;
+    const realSp=norm2(vel.x,vel.y).toFixed(2);
+    ctx.beginPath();ctx.arc(a.x,a.y,10,0,Math.PI*2);ctx.fillStyle=a.color+'22';ctx.fill();ctx.strokeStyle=a.color;ctx.lineWidth=2;ctx.stroke();
+    const d=useN?{x:nrm(raw.x,raw.y).x*28,y:nrm(raw.x,raw.y).y*28}:{x:raw.x*7,y:raw.y*7};
+    arrow(ctx,a.x,a.y,a.x+d.x,a.y+d.y,a.color,1.5);
+    ctx.font='10px IBM Plex Mono';ctx.textAlign='left';ctx.fillStyle=a.color+'cc';ctx.fillText(a.label+' — vitesse réelle : '+realSp,12,i*22+16);
+  });
+  ctx.font='11px IBM Plex Mono';ctx.textAlign='center';ctx.fillStyle='rgba(107,112,153,0.5)';
+  ctx.fillText(useN?'✓ Normalisé — vitesses égales':'⚠ Sans normalisation — diagonal 41% plus rapide',W/2,H-10);
+  upd(diagAgents[2].dx,diagAgents[2].dy);
+  rafId=requestAnimationFrame(loopDiag);
+}
+
+/* MULTI */
+function initMulti(){
+  cancelRaf();const{W,H,c}=sc();
+  const n=parseInt(document.getElementById('ctrl-agents').value);
+  agents=Array.from({length:n},(_,i)=>({x:40+Math.random()*(W-80),y:40+Math.random()*(H-80),speed:1.5+Math.random()*3.5,hue:Math.floor((i/n)*360)}));
+  mouse={x:W/2,y:H/2};
+  show('none','none','flex');c.style.cursor='none';
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),{W,H}=sc();mouse.x=(e.clientX-r.left)*(W/r.width);mouse.y=(e.clientY-r.top)*(H/r.height);};
+  loopMulti();
+}
+function loopMulti(){
+  const{ctx,W,H}=sc();bg(ctx,W,H);
+  agents.forEach(a=>{
+    const dx=mouse.x-a.x,dy=mouse.y-a.y,d=norm2(dx,dy);
+    if(d>a.speed){const n=nrm(dx,dy);a.x+=n.x*a.speed;a.y+=n.y*a.speed;}
+    ctx.beginPath();ctx.arc(a.x,a.y,9,0,Math.PI*2);ctx.fillStyle=`hsla(${a.hue},80%,60%,0.2)`;ctx.fill();ctx.strokeStyle=`hsl(${a.hue},80%,60%)`;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillStyle=`hsl(${a.hue},80%,60%)cc`;ctx.fillText(a.speed.toFixed(1),a.x,a.y+20);
+  });
+  ctx.beginPath();ctx.moveTo(mouse.x-12,mouse.y);ctx.lineTo(mouse.x+12,mouse.y);ctx.moveTo(mouse.x,mouse.y-12);ctx.lineTo(mouse.x,mouse.y+12);ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.font='11px IBM Plex Mono';ctx.textAlign='left';ctx.fillStyle='rgba(107,112,153,0.5)';ctx.fillText('Même direction normalisée, vitesses différentes',12,H-10);
+  rafId=requestAnimationFrame(loopMulti);
+}
+
+/* FIELD */
+function initField(){
+  cancelRaf();const{W,H,c}=sc();mouse={x:W/2,y:H/2};
+  show('none','none','none');c.style.cursor='crosshair';
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),{W,H}=sc();mouse.x=(e.clientX-r.left)*(W/r.width);mouse.y=(e.clientY-r.top)*(H/r.height);renderField();};
+  renderField();
+}
+function renderField(){
+  const{ctx,W,H}=sc();bg(ctx,W,H);const ST=40;
+  for(let x=ST/2;x<W;x+=ST){for(let y=ST/2;y<H;y+=ST){
+    const dx=mouse.x-x,dy=mouse.y-y,d=norm2(dx,dy);
+    if(d<15)continue;
+    const n=nrm(dx,dy),l=14,al=Math.min(0.7,0.15+50/d);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+n.x*l,y+n.y*l);ctx.strokeStyle=`rgba(0,229,212,${al})`;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(x+n.x*l,y+n.y*l,2,0,Math.PI*2);ctx.fillStyle=`rgba(0,229,212,${al})`;ctx.fill();
+  }}
+  ctx.beginPath();ctx.arc(mouse.x,mouse.y,6,0,Math.PI*2);ctx.fillStyle='#f97316';ctx.fill();
+  ctx.font='11px IBM Plex Mono';ctx.textAlign='center';ctx.fillStyle='rgba(107,112,153,0.5)';ctx.fillText('Champ de vecteurs — déplacez la souris',W/2,H-10);
+}
+
+function show(sp,dg,ag){document.getElementById('cg-speed').style.display=sp;document.getElementById('cg-diag').style.display=dg;document.getElementById('cg-agents').style.display=ag;}
+function cancelRaf(){if(rafId){cancelAnimationFrame(rafId);rafId=null;}document.getElementById('canvas-vec').onmousemove=null;}
+
+const MODE_LABELS={vec:'Mode : vecteur (déplacez la souris)',agent:'Mode : agent → souris',diag:'Mode : bug diagonal',multi:'Mode : multi-agents',field:'Mode : champ de vecteurs'};
+function setMode(m){
+  currentMode=m;
+  ['vec','agent','diag','multi'].forEach(id=>{const b=document.getElementById('btn-'+id);if(b)b.classList.toggle('active',id===m);});
+  document.getElementById('canvas-label').textContent=MODE_LABELS[m]||'';
+  cancelRaf();
+  if(m==='vec')initVec();else if(m==='agent')initAgent();else if(m==='diag')initDiag();else if(m==='multi')initMulti();else if(m==='field')initField();
+}
+
+window.addEventListener('load',()=>setMode('vec'));
+window.addEventListener('resize',()=>setMode(currentMode));
+</script>
+</body>
+</html>

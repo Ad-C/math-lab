@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab — Probabilité structurée · Séance 3 · Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    .concept-step { display:flex; gap:1rem; align-items:flex-start; padding:.9rem 0; border-bottom:1px solid var(--border); }
+    .concept-step:last-child { border-bottom:none; }
+    .concept-step__n { font-family:var(--font-code); font-size:.72rem; color:var(--cyan); background:var(--cyan-dim); border:1px solid rgba(0,229,212,.2); padding:.2rem .5rem; border-radius:5px; flex-shrink:0; margin-top:.1rem; }
+    .concept-step__body { font-size:.88rem; color:var(--text-mid); line-height:1.6; }
+    .concept-step__body strong { color:var(--text); }
+    .run-legend { display:flex; gap:1rem; flex-wrap:wrap; padding:.6rem 1rem; border-top:1px solid var(--border); background:var(--bg-3); }
+    .run-dot { display:flex; align-items:center; gap:.4rem; font-family:var(--font-code); font-size:.72rem; color:var(--text-dim); }
+    .run-dot span { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .var-box { background:rgba(59,130,246,.07); border:1px solid rgba(59,130,246,.2); border-left:3px solid var(--pole-data); border-radius:0 var(--radius) var(--radius) 0; padding:.85rem 1.1rem; font-size:.85rem; color:var(--text-mid); margin-top:.75rem; }
+    .var-box strong { color:var(--pole-data); }
+    .sim-btn { font-family:var(--font-code); font-size:.75rem; color:var(--cyan); background:var(--cyan-dim); border:1px solid rgba(0,229,212,.25); padding:.35rem .8rem; border-radius:6px; cursor:pointer; }
+    .sim-btn:hover { background:rgba(0,229,212,.2); }
+    .sim-btn--muted { color:var(--text-dim); background:var(--bg-3); border-color:var(--border); }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand"><span class="site-nav__brand-dot"></span>Math Lab</div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="index.html" class="active">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 3 · Lab 2 · Brique 2 — Probabilité</div>
+    <h1 class="page-header__title">Probabilité structurée</h1>
+    <p class="page-header__subtitle">
+      Comprendre convergence <em>et</em> variance — pourquoi les courbes oscillent au début, puis se stabilisent autour de leur vraie valeur.
+    </p>
+    <div style="display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem;">
+      <span class="badge badge--data">Brique 2 · Probabilité</span>
+      <span class="badge badge--lab">Convergence</span>
+      <span class="badge badge--lab">Variance · Multi-runs</span>
+      <span class="badge badge--lab">Loi des grands nombres</span>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+
+    <div class="concept-box" style="margin-bottom:1.5rem;">
+      <div class="concept-box__formula">f(n) = succès / n  →  p  quand  n → ∞</div>
+      <p>La fréquence observée est une approximation de p. Elle oscille d'abord, puis converge. Plusieurs runs simultanés révèlent la variance naturelle de cette convergence.</p>
+    </div>
+
+    <div class="lab-layout">
+
+      <!-- ── Canvas ─────────────────────────────────── -->
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-prob" style="width:100%; display:block;"></canvas>
+          <div class="canvas-wrap__label">Convergence multi-runs · p = <span id="lbl-p">0.30</span></div>
+        </div>
+        <div class="run-legend" id="run-legend">
+          <div class="run-dot"><span style="background:#3b82f6;"></span>Run 1</div>
+          <div class="run-dot"><span style="background:#f97316;"></span>Run 2</div>
+          <div class="run-dot"><span style="background:#10b981;"></span>Run 3</div>
+          <div class="run-dot"><span style="background:#a78bfa;"></span>Run 4</div>
+          <div class="run-dot" style="margin-left:auto;">
+            <span style="background:transparent; border:1px dashed #00e5d4; border-radius:0; width:14px; height:1px;"></span>
+            valeur théorique
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:.75rem; border-radius:var(--radius-lg); border:1px solid var(--border);">
+          <div class="control-group">
+            <label>Probabilité p <span class="val-display" id="val-p">0.30</span></label>
+            <input type="range" id="ctrl-p" min="5" max="95" value="30"
+                   oninput="document.getElementById('val-p').textContent=(this.value/100).toFixed(2); document.getElementById('lbl-p').textContent=(this.value/100).toFixed(2); document.getElementById('m-p-th').textContent=(this.value/100).toFixed(2); restartSim()"/>
+          </div>
+          <div class="control-group">
+            <label>Runs <span class="val-display" id="val-runs">4</span></label>
+            <input type="range" id="ctrl-runs" min="1" max="6" value="4"
+                   oninput="document.getElementById('val-runs').textContent=this.value; restartSim()"/>
+          </div>
+          <div class="control-group">
+            <label>Vitesse <span class="val-display" id="val-speed">8</span></label>
+            <input type="range" id="ctrl-speed" min="1" max="30" value="8"
+                   oninput="document.getElementById('val-speed').textContent=this.value"/>
+          </div>
+          <button class="sim-btn" onclick="restartSim()">↺ Relancer</button>
+          <button class="sim-btn sim-btn--muted" id="btn-pp" onclick="toggleSim()">⏸ Pause</button>
+        </div>
+
+        <div class="metrics" style="margin-top:.5rem; border-radius:var(--radius); border:1px solid var(--border); padding:.75rem 1rem;">
+          <div class="metric">
+            <span class="metric__label">Essais</span>
+            <span class="metric__value" id="m-trials" style="color:var(--pole-data);">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Fréq. run 1</span>
+            <span class="metric__value" id="m-freq1" style="font-size:.9rem;">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Écart max</span>
+            <span class="metric__value" id="m-spread" style="color:#f97316; font-size:.9rem;">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">p théorique</span>
+            <span class="metric__value" id="m-p-th" style="color:var(--cyan); font-size:.9rem;">0.30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Sidebar ─────────────────────────────────── -->
+      <div>
+
+        <div class="concept-step">
+          <span class="concept-step__n">01</span>
+          <div class="concept-step__body">
+            <strong>Différence séance 1 → séance 3</strong> — en séance 1 p = 0,5 (symétrique). Ici p est biaisé : la convergence vers une valeur non-centrale rend la loi des grands nombres bien plus visible.
+          </div>
+        </div>
+
+        <div class="concept-step">
+          <span class="concept-step__n">02</span>
+          <div class="concept-step__body">
+            <strong>Pourquoi ça oscille au début ?</strong> Avec peu d'essais, chaque résultat pèse lourd : 1 succès sur 2 essais = 50%, très loin de p = 0,3. L'oscillation est la variance qui se réduit.
+          </div>
+        </div>
+
+        <div class="concept-step">
+          <span class="concept-step__n">03</span>
+          <div class="concept-step__body">
+            <strong>Loi des grands nombres</strong> — plus on répète, plus la fréquence se rapproche de la probabilité théorique. Jamais exactement, toujours plus près.
+          </div>
+        </div>
+
+        <div class="concept-step">
+          <span class="concept-step__n">04</span>
+          <div class="concept-step__body">
+            <strong>L'écart entre runs</strong> mesure la variance naturelle du processus aléatoire. Il diminue quand n grandit — c'est visible directement sur le graphique.
+          </div>
+        </div>
+
+        <div class="var-box">
+          <strong>Ce que les courbes révèlent</strong> — chaque run part d'une position aléatoire, converge vers p, et l'écart entre eux se réduit. C'est la loi des grands nombres rendue visible.
+        </div>
+
+        <div class="code-panel" style="margin-top:1rem;">
+          <div class="code-panel__header">
+            <span class="code-panel__title">Modèle de convergence</span>
+            <button class="code-toggle">+ Voir le code</button>
+          </div>
+          <div class="code-panel__body">
+            <pre><span class="cm">// Un "run" : répétition d'essais de Bernoulli</span>
+<span class="kw">class</span> <span class="fn">Run</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">this</span>.trials    = <span class="num">0</span>;
+    <span class="kw">this</span>.successes = <span class="num">0</span>;
+    <span class="kw">this</span>.history   = [];
+  }
+  <span class="fn">step</span>(p) {
+    <span class="kw">this</span>.trials++;
+    <span class="kw">if</span> (Math.<span class="fn">random</span>() < p) <span class="kw">this</span>.successes++;
+    <span class="cm">// fréquence = proportion observée jusqu'ici</span>
+    <span class="kw">const</span> f = <span class="kw">this</span>.successes / <span class="kw">this</span>.trials;
+    <span class="kw">this</span>.history.<span class="fn">push</span>(f);
+    <span class="kw">return</span> f;
+  }
+}
+
+<span class="cm">// Variance entre runs : mesure l'écart à l'instant n</span>
+<span class="kw">function</span> <span class="fn">spread</span>(runs) {
+  <span class="kw">const</span> n = runs[<span class="num">0</span>].history.length - <span class="num">1</span>;
+  <span class="kw">const</span> freqs = runs.<span class="fn">map</span>(r <span class="op">=></span> r.history[n] || <span class="num">0</span>);
+  <span class="kw">return</span> Math.<span class="fn">max</span>(...freqs) - Math.<span class="fn">min</span>(...freqs);
+}</pre>
+          </div>
+        </div>
+
+        <div class="accordion" style="margin-top:.75rem;">
+          <button class="accordion__trigger" aria-expanded="false">
+            ✦ Aller plus loin — Intervalle de confiance 95%
+            <span class="accordion__icon">▼</span>
+          </button>
+          <div class="accordion__body">
+            <p style="font-size:.88rem; color:var(--text-mid); margin-bottom:.75rem;">L'intervalle de confiance à 95% autour de p :</p>
+            <div class="formula">IC₉₅ = p ± 1.96 × √(p(1−p)/n)</div>
+            <p style="font-size:.85rem; color:var(--text-dim); margin-top:.65rem; margin-bottom:.65rem;">
+              Activez l'affichage pour voir la zone colorée se rétrécir autour de la droite théorique. C'est la certitude statistique qui grandit.
+            </p>
+            <button class="sim-btn" id="ci-btn" onclick="toggleCI()">Afficher IC 95%</button>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <p class="section-title" style="font-size:.68rem;">Questions de discussion</p>
+          <ul class="steps">
+            <li data-n="Q1">Que représente l'écart entre les courbes au début ? Et après 500 essais ?</li>
+            <li data-n="Q2">Avec p = 0,5, la convergence est-elle plus rapide ou plus lente ? Testez et expliquez.</li>
+            <li data-n="Q3">Si on relance, les courbes sont différentes mais convergent vers la même valeur. Comment appelle-t-on ça ?</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · <a href="index.html">← Retour Séance 3</a></p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+const RUN_COLORS = ['#3b82f6','#f97316','#10b981','#a78bfa','#f43f5e','#eab308'];
+const MAX_PTS    = 1000;
+let runs     = [];
+let running  = true;
+let showCI   = false;
+let rafId    = null;
+
+class Run {
+  constructor(c) { this.color=c; this.trials=0; this.successes=0; this.history=[]; }
+  step(p) {
+    this.trials++;
+    if (Math.random() < p) this.successes++;
+    const f = this.successes / this.trials;
+    if (this.history.length < MAX_PTS) this.history.push(f);
+    return f;
+  }
+}
+
+const getP     = () => parseInt(document.getElementById('ctrl-p').value) / 100;
+const getNRuns = () => parseInt(document.getElementById('ctrl-runs').value);
+const getSpeed = () => parseInt(document.getElementById('ctrl-speed').value);
+
+function restartSim() {
+  if (rafId) cancelAnimationFrame(rafId);
+  runs = Array.from({length: getNRuns()}, (_, i) => new Run(RUN_COLORS[i % RUN_COLORS.length]));
+  running = true;
+  document.getElementById('btn-pp').textContent = '⏸ Pause';
+  loop();
+}
+
+function toggleSim() {
+  running = !running;
+  document.getElementById('btn-pp').textContent = running ? '⏸ Pause' : '▶ Jouer';
+  if (running) loop();
+}
+
+function toggleCI() {
+  showCI = !showCI;
+  document.getElementById('ci-btn').textContent = showCI ? 'Masquer IC 95%' : 'Afficher IC 95%';
+}
+
+function loop() {
+  if (!running) return;
+  const p = getP(), speed = getSpeed();
+  for (let k = 0; k < speed; k++) runs.forEach(r => { if (r.history.length < MAX_PTS) r.step(p); });
+  const allDone = runs.every(r => r.history.length >= MAX_PTS);
+  draw();
+  if (!allDone) rafId = requestAnimationFrame(loop);
+  else { running = false; document.getElementById('btn-pp').textContent = '▶ Rejouer'; }
+}
+
+function draw() {
+  const canvas = document.getElementById('canvas-prob');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 500, H = 320;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+
+  const PAD = {top:20, right:16, bottom:28, left:44};
+  const CW  = W - PAD.left - PAD.right;
+  const CH  = H - PAD.top  - PAD.bottom;
+  const p   = getP();
+  const n   = runs[0]?.history.length || 0;
+
+  ctx.fillStyle = '#050510'; ctx.fillRect(0,0,W,H);
+
+  // Grille H
+  ctx.strokeStyle = 'rgba(31,31,58,0.6)'; ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 5; i++) {
+    const y = PAD.top + (i/5) * CH;
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left+CW, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(107,112,153,0.5)'; ctx.font = '10px IBM Plex Mono'; ctx.textAlign = 'right';
+    ctx.fillText((1-i/5).toFixed(1), PAD.left-4, y+4);
+  }
+
+  // IC 95%
+  if (showCI && n > 1) {
+    const margin = 1.96 * Math.sqrt(p*(1-p)/n);
+    const yLo = PAD.top + (1-Math.max(0, p-margin)) * CH;
+    const yHi = PAD.top + (1-Math.min(1, p+margin)) * CH;
+    ctx.fillStyle = 'rgba(0,229,212,0.07)';
+    ctx.fillRect(PAD.left, yHi, CW, yLo-yHi);
+    ctx.strokeStyle = 'rgba(0,229,212,0.2)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, yHi); ctx.lineTo(PAD.left+CW, yHi); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD.left, yLo); ctx.lineTo(PAD.left+CW, yLo); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Ligne p théorique
+  const yP = PAD.top + (1-p) * CH;
+  ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(0,229,212,0.55)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.left, yP); ctx.lineTo(PAD.left+CW, yP); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,229,212,0.7)'; ctx.font='10px IBM Plex Mono'; ctx.textAlign='left';
+  ctx.fillText('p = '+p.toFixed(2), PAD.left+4, yP-5);
+
+  // Courbes
+  runs.forEach(run => {
+    if (run.history.length < 2) return;
+    ctx.beginPath();
+    run.history.forEach((f, i) => {
+      const x = PAD.left + (i/(MAX_PTS-1)) * CW;
+      const y = PAD.top  + (1-f) * CH;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = run.color+'bb'; ctx.lineWidth=1.8; ctx.stroke();
+    if (run.history.length > 0) {
+      const lf = run.history[run.history.length-1];
+      const lx = PAD.left + ((run.history.length-1)/(MAX_PTS-1))*CW;
+      const ly = PAD.top  + (1-lf)*CH;
+      ctx.beginPath(); ctx.arc(lx,ly,3.5,0,Math.PI*2);
+      ctx.fillStyle=run.color; ctx.fill();
+    }
+  });
+
+  // X labels
+  ctx.fillStyle='rgba(107,112,153,0.4)'; ctx.textAlign='center'; ctx.font='10px IBM Plex Mono';
+  ctx.fillText('0', PAD.left, H-6);
+  ctx.fillText(MAX_PTS.toString(), PAD.left+CW, H-6);
+  ctx.fillText('n (essais) →', PAD.left+CW/2, H-6);
+
+  // Metrics
+  if (n > 0) {
+    const freqs  = runs.map(r => r.history[r.history.length-1]||0);
+    const spread = (Math.max(...freqs)-Math.min(...freqs)).toFixed(3);
+    document.getElementById('m-trials').textContent = n;
+    document.getElementById('m-freq1').textContent  = (runs[0]?.history[n-1]||0).toFixed(3);
+    document.getElementById('m-spread').textContent = spread;
+  }
+}
+
+window.addEventListener('load',   restartSim);
+window.addEventListener('resize', () => { if (runs.length) draw(); });
+</script>
+</body>
+</html>

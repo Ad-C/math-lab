@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab — Transformations avancées — Séance 3 — Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    .lab-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 860px) { .lab-layout { grid-template-columns: 1fr; } }
+
+    .concept-step {
+      display: flex; gap: .85rem; align-items: flex-start;
+      padding: .85rem 0; border-bottom: 1px solid var(--border);
+    }
+    .concept-step:last-child { border-bottom: none; }
+    .step-num {
+      font-family: var(--font-code); font-size: .72rem; color: var(--cyan);
+      background: var(--cyan-dim); border: 1px solid rgba(0,229,212,.2);
+      border-radius: 4px; padding: .2rem .5rem; flex-shrink: 0; margin-top: .1rem;
+      min-width: 2rem; text-align: center;
+    }
+    .step-body h4 { color: var(--text); font-size: .9rem; margin-bottom: .2rem; }
+    .step-body p  { font-size: .83rem; color: var(--text-mid); }
+
+    /* Canvas layout */
+    .canvas-panel {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .canvas-panel canvas { display: block; width: 100%; height: auto; background: #050510; }
+
+    /* Transform order toggle */
+    .order-toggle {
+      display: flex; gap: 0; border: 1px solid var(--border-2); border-radius: 8px;
+      overflow: hidden; width: fit-content;
+    }
+    .order-btn {
+      font-family: var(--font-code); font-size: .78rem; padding: .4rem .9rem;
+      background: var(--bg-3); color: var(--text-dim); border: none; cursor: pointer;
+      transition: background .2s, color .2s; letter-spacing: .05em;
+    }
+    .order-btn.active { background: var(--cyan-dim); color: var(--cyan); }
+
+    /* CSS mirror box */
+    .css-mirror {
+      background: #050510; border: 1px solid var(--border-2);
+      border-radius: var(--radius); padding: .85rem 1rem;
+      font-family: var(--font-code); font-size: .82rem; color: #a9b1d6;
+      margin-top: .75rem;
+    }
+    .css-mirror .prop { color: #7dcfff; }
+    .css-mirror .val  { color: #9ece6a; }
+    .css-mirror .comment { color: #565f89; font-style: italic; }
+
+    /* Diff highlight */
+    .diff-result {
+      display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+      padding: .75rem 1rem; background: var(--bg-3);
+      border-top: 1px solid var(--border); font-family: var(--font-code); font-size: .82rem;
+    }
+    .diff-a { color: var(--cyan); }
+    .diff-b { color: var(--pole-sim); }
+    .diff-sep { color: var(--text-dim); }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand"><span class="site-nav__brand-dot"></span>Math Lab</div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="index.html" class="active">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 3 · Lab 1 · Brique 1 — Fonction</div>
+    <h1 class="page-header__title" style="color:var(--cyan);">Transformations avancées</h1>
+    <p class="page-header__subtitle">
+      Composer deux fonctions et observer que l'ordre change le résultat. La même règle qu'en CSS — enfin expliquée.
+    </p>
+    <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem;">
+      <span class="badge badge--tronc">Brique 1 — Fonction</span>
+      <span class="badge badge--lab">Composition f∘g</span>
+      <span class="badge badge--lab">Scale · Translate · Rotate</span>
+      <span class="badge badge--lab">30 min</span>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Objectif math -->
+    <div class="concept-box" style="border-left-color:var(--cyan); margin-bottom:1.5rem;">
+      <div class="concept-box__formula">(f∘g)(x) = f(g(x))</div>
+      <p>La <strong>composition</strong> de deux fonctions : appliquer g d'abord, puis f au résultat.
+        L'ordre n'est pas commutative : <code>f∘g ≠ g∘f</code> dans le cas général.</p>
+    </div>
+
+    <div class="lab-layout">
+
+      <!-- ── CANVAS ──────────────────────────────────────────────── -->
+      <div>
+        <div class="canvas-panel">
+          <div class="controls">
+            <div class="control-group">
+              <label>Scale <span class="val-display" id="sc-val">1.5</span></label>
+              <input type="range" id="sc" min="50" max="250" value="150"
+                     oninput="document.getElementById('sc-val').textContent=(this.value/100).toFixed(1); render()" />
+            </div>
+            <div class="control-group">
+              <label>Translate X <span class="val-display" id="tx-val">60</span></label>
+              <input type="range" id="tx" min="-120" max="120" value="60"
+                     oninput="document.getElementById('tx-val').textContent=this.value; render()" />
+            </div>
+            <div class="control-group">
+              <label>Rotation θ <span class="val-display" id="rot-val">0°</span></label>
+              <input type="range" id="rot" min="0" max="360" value="0"
+                     oninput="document.getElementById('rot-val').textContent=this.value+'°'; render()" />
+            </div>
+          </div>
+
+          <!-- Ordre de composition -->
+          <div style="padding:.6rem 1rem; background:var(--bg-3); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.75rem; flex-wrap:wrap;">
+            <span style="font-family:var(--font-code); font-size:.72rem; color:var(--text-dim); letter-spacing:.08em;">ORDRE</span>
+            <div class="order-toggle">
+              <button class="order-btn active" id="btn-ab" onclick="setOrder('ab')">Scale → Translate</button>
+              <button class="order-btn" id="btn-ba" onclick="setOrder('ba')">Translate → Scale</button>
+            </div>
+            <span style="font-family:var(--font-code); font-size:.72rem; color:var(--text-dim);" id="order-label">f∘g : Translate(Scale(x))</span>
+          </div>
+
+          <canvas id="canvas-tf" width="500" height="340" style="width:100%; height:auto;"></canvas>
+
+          <!-- Résultats comparés -->
+          <div class="diff-result">
+            <span class="diff-a" id="res-ab">—</span>
+            <span class="diff-sep">vs</span>
+            <span class="diff-b" id="res-ba">—</span>
+          </div>
+        </div>
+
+        <!-- Miroir CSS -->
+        <div class="card" style="margin-top:1rem;">
+          <h4 style="color:var(--text); margin-bottom:.6rem; font-size:.85rem;">🔗 Le lien avec CSS</h4>
+          <div class="css-mirror" id="css-mirror">
+            <div><span class="comment">/* Ordre A : Scale PUIS Translate */</span></div>
+            <div>.<span class="prop">element-A</span> { <span class="prop">transform</span>: <span class="val" id="css-a">—</span>; }</div>
+            <br>
+            <div><span class="comment">/* Ordre B : Translate PUIS Scale */</span></div>
+            <div>.<span class="prop">element-B</span> { <span class="prop">transform</span>: <span class="val" id="css-b">—</span>; }</div>
+            <br>
+            <div><span class="comment">/* ↑ Ces deux lignes donnent des résultats DIFFÉRENTS ! */</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+      <div>
+        <div class="card">
+          <h3 style="color:var(--text); margin-bottom:1rem;">Comprendre pas à pas</h3>
+
+          <div class="concept-step">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h4>La forme de départ</h4>
+              <p>Un hexagone centré en (0,0) — la forme de référence, affichée en pointillés. Elle ne change jamais.</p>
+            </div>
+          </div>
+
+          <div class="concept-step">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h4>Scale : agrandir / réduire</h4>
+              <p>Multiplier chaque coordonnée par <em>s</em>. Le centre reste fixe. <code>x' = s·x, y' = s·y</code>.</p>
+            </div>
+          </div>
+
+          <div class="concept-step">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h4>Translate : déplacer</h4>
+              <p>Ajouter un décalage à chaque point. <code>x' = x + tx</code>. Pas de déformation.</p>
+            </div>
+          </div>
+
+          <div class="concept-step">
+            <span class="step-num">04</span>
+            <div class="step-body">
+              <h4>Composer dans un ordre précis</h4>
+              <p><strong>Scale puis Translate (cyan)</strong> : on grossit, puis on déplace la forme grossie.<br>
+              <strong>Translate puis Scale (orange)</strong> : on déplace, puis on grossit depuis le centre — le décalage est multiplié aussi !</p>
+            </div>
+          </div>
+
+          <!-- Formule clé -->
+          <div class="formula" style="margin-top:.5rem;">
+            (T∘S)(x) = T(S(x)) = S(x) + tx = s·x + tx
+          </div>
+          <div class="formula" style="margin-top:.4rem; color:var(--pole-sim);">
+            (S∘T)(x) = S(T(x)) = s·(x + tx) = s·x + s·tx
+          </div>
+
+          <!-- Code panel -->
+          <div class="code-panel" style="margin-top:1rem;">
+            <div class="code-panel__header">
+              <span class="code-panel__title">Implémentation JS</span>
+              <button class="code-toggle">+ Voir le code</button>
+            </div>
+            <div class="code-panel__body">
+              <pre><span class="cm">// Chaque transformation est une fonction pure</span>
+<span class="kw">const</span> scaleF = (pts, s) <span class="op">=></span>
+  pts.<span class="fn">map</span>(([x,y]) <span class="op">=></span> [x*s, y*s]);
+
+<span class="kw">const</span> translateF = (pts, tx) <span class="op">=></span>
+  pts.<span class="fn">map</span>(([x,y]) <span class="op">=></span> [x+tx, y]);
+
+<span class="kw">const</span> rotateF = (pts, θ) <span class="op">=></span> {
+  <span class="kw">const</span> c = Math.<span class="fn">cos</span>(θ), s = Math.<span class="fn">sin</span>(θ);
+  <span class="kw">return</span> pts.<span class="fn">map</span>(([x,y]) <span class="op">=></span> [x*c-y*s, x*s+y*c]);
+};
+
+<span class="cm">// Composition A : Scale → Translate</span>
+<span class="kw">const</span> orderAB = pts <span class="op">=></span>
+  <span class="fn">translateF</span>(<span class="fn">scaleF</span>(pts, sc), tx);
+
+<span class="cm">// Composition B : Translate → Scale (résultat différent !)</span>
+<span class="kw">const</span> orderBA = pts <span class="op">=></span>
+  <span class="fn">scaleF</span>(<span class="fn">translateF</span>(pts, tx), sc);</pre>
+            </div>
+          </div>
+
+          <!-- Stretch accordéon -->
+          <div class="accordion" style="margin-top:1rem;">
+            <button class="accordion__trigger" aria-expanded="false">
+              ✦ Aller plus loin — Animation progressive
+              <span class="accordion__icon">▼</span>
+            </button>
+            <div class="accordion__body">
+              <p style="font-size:.85rem; color:var(--text-mid); margin-bottom:.75rem;">
+                Idée stretch : animer la transformation étape par étape pour montrer le chemin parcouru par chaque point.
+              </p>
+              <button class="demo-btn" onclick="animateTransform()" style="font-family:var(--font-code); font-size:.75rem; color:var(--cyan); background:var(--cyan-dim); border:1px solid rgba(0,229,212,.25); padding:.35rem .85rem; border-radius:6px; cursor:pointer;">
+                ▶ Lancer l'animation progressive
+              </button>
+            </div>
+          </div>
+
+          <!-- Discussion -->
+          <div style="margin-top:1.25rem;">
+            <p class="section-title" style="margin-bottom:.75rem;">Questions de discussion</p>
+            <ul class="steps">
+              <li data-n="Q1">Pourquoi <code>scale(1.5) translateX(60px)</code> et <code>translateX(60px) scale(1.5)</code> donnent des résultats différents en CSS ?</li>
+              <li data-n="Q2">Quelle est la différence entre <em>composer</em> deux fonctions et les <em>appliquer séparément</em> ?</li>
+              <li data-n="Q3">Dans votre projet, à quel moment composez-vous des transformations ?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · <a href="index.html" style="color:var(--cyan);">← Séance 3</a></p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ── State ────────────────────────────────────────────────────────── */
+let orderMode = 'ab'; // 'ab' = Scale→Translate, 'ba' = Translate→Scale
+let animRunning = false, animRaf = null;
+
+/* ── Helpers géométriques ─────────────────────────────────────────── */
+function hexagon(r, n=6) {
+  return Array.from({length:n}, (_,i) => {
+    const a = (i/n)*Math.PI*2 - Math.PI/6;
+    return [Math.cos(a)*r, Math.sin(a)*r];
+  });
+}
+
+function scaleF(pts, s)   { return pts.map(([x,y]) => [x*s, y*s]); }
+function translateF(pts, tx) { return pts.map(([x,y]) => [x+tx, y]); }
+function rotateF(pts, th) {
+  const c=Math.cos(th), s=Math.sin(th);
+  return pts.map(([x,y]) => [x*c-y*s, x*s+y*c]);
+}
+
+function applyAll(pts, sc, tx, th, order) {
+  // Toujours appliqué : rotation d'abord (avant scale/translate pour la lisibilité)
+  let p = rotateF(pts, th);
+  if (order === 'ab') return translateF(scaleF(p, sc), tx);
+  else                return scaleF(translateF(p, tx), sc);
+}
+
+function centroidX(pts) { return pts.reduce((s,[x])=>s+x,0)/pts.length; }
+
+/* ── Draw ─────────────────────────────────────────────────────────── */
+function render(animPt=null) {
+  const canvas = document.getElementById('canvas-tf');
+  const dpr = window.devicePixelRatio||1;
+  const W = canvas.clientWidth||500, H = canvas.clientHeight||340;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+
+  const sc  = parseInt(document.getElementById('sc').value)/100;
+  const tx  = parseInt(document.getElementById('tx').value);
+  const th  = parseInt(document.getElementById('rot').value)*Math.PI/180;
+
+  const base  = hexagon(55);
+  const resAB = applyAll(base, sc, tx, th, 'ab');
+  const resBA = applyAll(base, sc, tx, th, 'ba');
+
+  // Fond
+  ctx.fillStyle = '#050510'; ctx.fillRect(0,0,W,H);
+
+  // Grille
+  ctx.strokeStyle='rgba(31,31,58,0.6)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Axes
+  const cx=W/2, cy=H/2;
+  ctx.strokeStyle='rgba(107,112,153,0.35)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+
+  const toScreen = ([x,y]) => [cx+x, cy+y];
+
+  function drawShape(pts, color, dash=[], width=2, fill='') {
+    const screen = pts.map(toScreen);
+    ctx.beginPath();
+    screen.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    ctx.closePath();
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Forme originale (fantôme)
+  drawShape(base, 'rgba(107,112,153,0.3)', [5,4], 1.2);
+
+  // Forme A (cyan) — ordre actif ou grisé
+  const colorA = orderMode==='ab' ? 'rgba(0,229,212,0.9)' : 'rgba(0,229,212,0.25)';
+  const fillA  = orderMode==='ab' ? 'rgba(0,229,212,0.07)' : 'transparent';
+  drawShape(resAB, colorA, [], orderMode==='ab'?2.5:1, fillA);
+
+  // Forme B (orange)
+  const colorB = orderMode==='ba' ? 'rgba(249,115,22,0.9)' : 'rgba(249,115,22,0.25)';
+  const fillB  = orderMode==='ba' ? 'rgba(249,115,22,0.07)' : 'transparent';
+  drawShape(resBA, colorB, [], orderMode==='ba'?2.5:1, fillB);
+
+  // Labels
+  ctx.font='11px IBM Plex Mono'; ctx.textAlign='center';
+  const aScreen = resAB.map(toScreen);
+  const bScreen = resBA.map(toScreen);
+  const axC = aScreen.reduce((s,[x])=>s+x,0)/aScreen.length;
+  const ayC = aScreen.reduce((s,[,y])=>s+y,0)/aScreen.length;
+  const bxC = bScreen.reduce((s,[x])=>s+x,0)/bScreen.length;
+  const byC = bScreen.reduce((s,[,y])=>s+y,0)/bScreen.length;
+  ctx.fillStyle='rgba(0,229,212,0.8)'; ctx.fillText('S→T', axC, ayC+4);
+  ctx.fillStyle='rgba(249,115,22,0.8)'; ctx.fillText('T→S', bxC, byC+4);
+
+  // Point d'animation
+  if(animPt) {
+    ctx.beginPath(); ctx.arc(cx+animPt[0], cy+animPt[1], 6, 0, Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill();
+  }
+
+  // Mettre à jour métriques
+  const cAB = Math.round(centroidX(resAB)), cBA = Math.round(centroidX(resBA));
+  document.getElementById('res-ab').textContent = `Scale→Translate : centreX ≈ ${cAB}`;
+  document.getElementById('res-ba').textContent = `Translate→Scale : centreX ≈ ${cBA}`;
+
+  // CSS mirror
+  const scaleStr   = `scale(${sc.toFixed(2)})`;
+  const transStr   = `translateX(${tx}px)`;
+  const rotStr     = th !== 0 ? ` rotate(${Math.round(th*180/Math.PI)}deg)` : '';
+  document.getElementById('css-a').textContent = `${scaleStr} ${transStr}${rotStr}`;
+  document.getElementById('css-b').textContent = `${transStr} ${scaleStr}${rotStr}`;
+}
+
+/* ── Ordre ────────────────────────────────────────────────────────── */
+function setOrder(mode) {
+  orderMode = mode;
+  document.getElementById('btn-ab').classList.toggle('active', mode==='ab');
+  document.getElementById('btn-ba').classList.toggle('active', mode==='ba');
+  document.getElementById('order-label').textContent = mode==='ab'
+    ? 'f∘g : Translate(Scale(x))' : 'g∘f : Scale(Translate(x))';
+  render();
+}
+
+/* ── Animation progressive ────────────────────────────────────────── */
+function animateTransform() {
+  if (animRunning) { animRunning=false; cancelAnimationFrame(animRaf); render(); return; }
+  animRunning = true;
+  const base = hexagon(55);
+  const sc   = parseInt(document.getElementById('sc').value)/100;
+  const tx   = parseInt(document.getElementById('tx').value);
+  const th   = parseInt(document.getElementById('rot').value)*Math.PI/180;
+  const final = applyAll(base, sc, tx, th, orderMode);
+  let t = 0;
+
+  function lerp(a, b, f) { return a + (b-a)*f; }
+
+  function step() {
+    if (!animRunning) return;
+    t += 0.012;
+    if (t > 1) { t=0; }
+    const animated = base.map(([x,y],i) => [
+      lerp(x, final[i][0], Math.min(t,1)),
+      lerp(y, final[i][1], Math.min(t,1))
+    ]);
+    render();
+    // Dessiner l'état intermédiaire
+    const canvas = document.getElementById('canvas-tf');
+    const dpr=window.devicePixelRatio||1, W=canvas.clientWidth||500, H=canvas.clientHeight||340;
+    const ctx=canvas.getContext('2d');
+    ctx.save(); ctx.scale(dpr,dpr);
+    ctx.beginPath();
+    animated.map(([x,y])=>[W/2+x,H/2+y]).forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+    ctx.closePath();
+    ctx.strokeStyle='rgba(255,255,255,0.6)'; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    animRaf = requestAnimationFrame(step);
+  }
+  step();
+}
+
+/* ── Init ─────────────────────────────────────────────────────────── */
+render();
+</script>
+</body>
+</html>

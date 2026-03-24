@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Séance 3 — Consolidation & Clarification — Math Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    /* ── Timeline séance ──────────────────────────────────────────── */
+    .timeline {
+      display: flex; flex-direction: column; gap: 0;
+      position: relative; padding-left: 2rem;
+    }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 2px; background: linear-gradient(to bottom, var(--cyan), var(--border));
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative; padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+      border-left: none;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -2.45rem; top: 1.4rem;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--cyan);
+    }
+    .timeline-item.active::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .timeline-item__duration {
+      font-family: var(--font-code); font-size: .7rem;
+      color: var(--cyan); letter-spacing: .1em; text-transform: uppercase;
+      margin-bottom: .25rem;
+    }
+    .timeline-item__title { font-family: var(--font-head); font-size: .95rem; font-weight: 600; color: var(--text); }
+    .timeline-item__desc  { font-size: .82rem; color: var(--text-dim); margin-top: .2rem; }
+
+    /* ── Cards labs ───────────────────────────────────────────────── */
+    .lab-card {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+      transition: border-color .25s, transform .2s;
+      text-decoration: none; display: block;
+    }
+    .lab-card:hover { border-color: var(--border-2); transform: translateY(-2px); }
+    .lab-card__number {
+      font-family: var(--font-code); font-size: .68rem;
+      color: var(--text-dim); letter-spacing: .15em;
+      text-transform: uppercase; margin-bottom: .5rem;
+    }
+    .lab-card__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; margin-bottom: .4rem; }
+    .lab-card__desc  { font-size: .88rem; color: var(--text-mid); margin-bottom: .85rem; }
+    .lab-card__tags  { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .lab-card__cta {
+      margin-top: 1rem; display: flex; align-items: center; gap: .4rem;
+      font-family: var(--font-code); font-size: .78rem; font-weight: 500;
+    }
+
+    /* ── Cartes réactivation (flip) ──────────────────────────────── */
+    .flip-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem; margin-top: 1.25rem;
+    }
+    .flip-card { perspective: 800px; height: 160px; cursor: pointer; }
+    .flip-card__inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform .55s ease;
+    }
+    .flip-card.flipped .flip-card__inner { transform: rotateY(180deg); }
+    .flip-card__front, .flip-card__back {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: var(--radius); padding: 1.25rem;
+      display: flex; flex-direction: column; justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .flip-card__front {
+      background: var(--bg-2);
+      align-items: center; text-align: center;
+    }
+    .flip-card__back {
+      background: var(--bg-3);
+      transform: rotateY(180deg);
+    }
+    .flip-card__q {
+      font-family: var(--font-head); font-size: 1rem; font-weight: 600; color: var(--text);
+      margin-bottom: .5rem;
+    }
+    .flip-card__hint {
+      font-family: var(--font-code); font-size: .7rem; color: var(--text-dim);
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .flip-card__label {
+      font-family: var(--font-code); font-size: .68rem;
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem;
+    }
+    .flip-card__answer { font-size: .9rem; color: var(--text-mid); line-height: 1.5; }
+    .flip-card__formula {
+      font-family: var(--font-code); font-size: .88rem; color: var(--cyan);
+      margin-top: .5rem;
+    }
+
+    /* ── Coaching checklist ──────────────────────────────────────── */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+    .checklist li {
+      display: flex; align-items: flex-start; gap: .75rem;
+      font-size: .9rem; color: var(--text-mid);
+    }
+    .check-num {
+      font-family: var(--font-code); font-size: .72rem; color: var(--cyan);
+      background: var(--cyan-dim); border: 1px solid rgba(0,229,212,.2);
+      border-radius: 4px; padding: .15rem .45rem; flex-shrink: 0; margin-top: .05rem;
+    }
+
+    /* ── Questions guide prof ────────────────────────────────────── */
+    .q-list { list-style: none; display: flex; flex-direction: column; gap: .5rem; margin-top: .75rem; }
+    .q-list li {
+      display: flex; align-items: flex-start; gap: .6rem;
+      font-size: .88rem; color: var(--text-mid);
+      padding: .6rem .85rem; background: var(--bg-3);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .q-list li::before {
+      content: '?'; font-family: var(--font-code); font-size: .7rem;
+      color: var(--cyan); background: var(--cyan-dim);
+      border-radius: 3px; padding: .1rem .35rem; flex-shrink: 0;
+    }
+
+    /* ── Pseudo-code template ────────────────────────────────────── */
+    .pseudo-template {
+      background: #050510; border: 1px solid var(--border-2);
+      border-radius: var(--radius); padding: 1.1rem 1.4rem;
+      font-family: var(--font-code); font-size: .85rem; line-height: 2;
+      position: relative;
+    }
+    .pseudo-template .kw  { color: #bb9af7; }
+    .pseudo-template .val { color: var(--cyan); }
+    .copy-btn {
+      position: absolute; top: .75rem; right: .75rem;
+      font-family: var(--font-code); font-size: .72rem;
+      color: var(--text-dim); background: var(--bg-3);
+      border: 1px solid var(--border); border-radius: 5px;
+      padding: .25rem .6rem; cursor: pointer; transition: color .2s;
+    }
+    .copy-btn:hover { color: var(--cyan); }
+
+    /* ── Générateur phrase modèle ────────────────────────────────── */
+    .generator {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+      margin-top: 1rem;
+    }
+    .generator select {
+      background: var(--bg-2); color: var(--text);
+      border: 1px solid var(--border-2); border-radius: 8px;
+      padding: .45rem .8rem; font-family: var(--font-code); font-size: .82rem;
+      outline: none; cursor: pointer;
+    }
+    .generator select:focus { border-color: var(--cyan); }
+    .generator-row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+    .phrase-output {
+      margin-top: 1rem; padding: .85rem 1.1rem;
+      background: var(--bg-2); border: 1px solid var(--border-2);
+      border-left: 3px solid var(--cyan); border-radius: 0 var(--radius) var(--radius) 0;
+      font-family: var(--font-code); font-size: .88rem; color: var(--cyan);
+      min-height: 2.8rem; transition: opacity .3s;
+    }
+
+    /* ── Objectifs banner ────────────────────────────────────────── */
+    .obj-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+      gap: .75rem; margin-top: 1rem;
+    }
+    .obj-item {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .85rem 1rem;
+      font-size: .85rem; color: var(--text-mid);
+      display: flex; align-items: flex-start; gap: .6rem;
+    }
+    .obj-item::before {
+      content: '✓'; font-family: var(--font-code); font-size: .75rem;
+      color: var(--cyan); flex-shrink: 0; margin-top: .05rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAV ══════════════════════════════════════════════════════════ -->
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__brand">
+      <span class="site-nav__brand-dot"></span>
+      Math Lab
+    </div>
+    <ul class="site-nav__links">
+      <li><a href="../index.html">Accueil</a></li>
+      <li><a href="../seance-1/index.html">Séance 1</a></li>
+      <li><a href="../seance-2/index.html">Séance 2</a></li>
+      <li><a href="index.html" class="active">Séance 3</a></li>
+      <li><a href="#">Séance 4</a></li>
+      <li><a href="#">Séance 5</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <div class="container">
+    <div class="page-header__meta">Séance 3 · 3h30 · Approfondir → Clarifier → Structurer → Consolider</div>
+    <h1 class="page-header__title">Consolidation &amp; Clarification</h1>
+    <p class="page-header__subtitle">
+      Les briques 1 à 3 passent de l'intuition à la compréhension structurée.
+      Chaque groupe repart avec une formule, un pseudo-code et une visualisation cohérente.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.25rem;">
+      <span class="badge badge--tronc">Brique 1 — Fonction</span>
+      <span class="badge badge--tronc">Brique 2 — Probabilité</span>
+      <span class="badge badge--tronc">Brique 3 — Vecteur</span>
+      <span class="badge badge--lab">Composition</span>
+      <span class="badge badge--lab">Convergence</span>
+      <span class="badge badge--lab">Normalisation</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ OBJECTIFS ════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Objectifs de la séance</p>
+    <div class="obj-grid">
+      <div class="obj-item">Les briques 1, 2 et 3 comprises <em>au-delà</em> de l'intuition</div>
+      <div class="obj-item">Une formule explicite par groupe, écrite noir sur blanc</div>
+      <div class="obj-item">Un pseudo-code structuré (entrée → modèle → sortie)</div>
+      <div class="obj-item">Une visualisation cohérente avec le modèle choisi</div>
+      <div class="obj-item">Distinction claire : modèle / algorithme / implémentation</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TIMELINE ══════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Déroulé de la séance</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;" class="lab-layout">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-item__duration">0 — 15 min</div>
+          <div class="timeline-item__title">⚡ Réactivation ciblée</div>
+          <div class="timeline-item__desc">3 questions orales pour remettre les briques en conscience. Voir le bloc warm-up ci-dessous.</div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-item__duration">15 — 45 min</div>
+          <div class="timeline-item__title">🔬 Lab 1 — Transformations avancées</div>
+          <div class="timeline-item__desc">Composition de fonctions — l'ordre des transformations change le résultat.</div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-item__duration">45 — 75 min</div>
+          <div class="timeline-item__title">🎲 Lab 2 — Probabilité structurée</div>
+          <div class="timeline-item__desc">Convergence &amp; variance — plusieurs runs simultanés, probabilité biaisée.</div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-item__duration">75 — 105 min</div>
+          <div class="timeline-item__title">🧭 Lab 3 — Vecteurs &amp; normalisation</div>
+          <div class="timeline-item__desc">Norme &amp; direction — séparer "où ?" de "à quelle vitesse ?".</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-item__duration">105 — 210 min</div>
+          <div class="timeline-item__title">💬 Coaching projet intensif</div>
+          <div class="timeline-item__desc">Structuration math complète par groupe. Voir la section coaching ci-dessous.</div>
+        </div>
+      </div>
+
+      <!-- Résumé postures -->
+      <div style="display:flex; flex-direction:column; gap:.75rem;">
+        <div class="concept-box" style="border-left-color:var(--cyan);">
+          <div class="concept-box__formula">Approfondir</div>
+          <p style="font-size:.85rem;">Revenir sur les briques avec plus de rigueur. Pas de nouveaux concepts — de la profondeur.</p>
+        </div>
+        <div class="concept-box" style="border-left-color:var(--pole-data);">
+          <div class="concept-box__formula" style="color:var(--pole-data);">Clarifier</div>
+          <p style="font-size:.85rem;">Nommer précisément ce qu'on fait. Modèle ≠ algorithme ≠ implémentation.</p>
+        </div>
+        <div class="concept-box" style="border-left-color:var(--pole-geo);">
+          <div class="concept-box__formula" style="color:var(--pole-geo);">Structurer</div>
+          <p style="font-size:.85rem;">Produire des artefacts concrets : formule, pseudo-code, schéma.</p>
+        </div>
+        <div class="concept-box" style="border-left-color:var(--pole-sim);">
+          <div class="concept-box__formula" style="color:var(--pole-sim);">Consolider</div>
+          <p style="font-size:.85rem;">Le projet devient conscient. On sait ce qu'on fait — et pourquoi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RÉACTIVATION (FLIP CARDS) ════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">⚡ Warm-up — Réactivation (15 min)</p>
+    <p style="color:var(--text-mid); font-size:.9rem; margin-bottom:.25rem;">
+      Trois questions orales pour remettre les briques en conscience. Cliquez sur chaque carte pour révéler la réponse.
+    </p>
+    <div class="flip-grid">
+
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card__inner">
+          <div class="flip-card__front">
+            <div class="flip-card__q">Une fonction transforme quoi ?</div>
+            <div class="flip-card__hint">Cliquez pour révéler</div>
+          </div>
+          <div class="flip-card__back">
+            <div class="flip-card__label" style="color:var(--cyan);">Brique 1 — Fonction</div>
+            <div class="flip-card__answer">Une fonction transforme une <strong>entrée</strong> en une <strong>sortie</strong> selon une règle précise et reproductible.</div>
+            <div class="flip-card__formula">f : E → S</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card__inner">
+          <div class="flip-card__front">
+            <div class="flip-card__q">Une probabilité modélise quoi ?</div>
+            <div class="flip-card__hint">Cliquez pour révéler</div>
+          </div>
+          <div class="flip-card__back">
+            <div class="flip-card__label" style="color:var(--pole-data);">Brique 2 — Probabilité</div>
+            <div class="flip-card__answer">Une probabilité modélise l'<strong>incertitude</strong> — la proportion de cas favorables sur l'ensemble des possibles.</div>
+            <div class="flip-card__formula">P(A) = n(A) / n(Ω)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card__inner">
+          <div class="flip-card__front">
+            <div class="flip-card__q">Un vecteur représente quoi ?</div>
+            <div class="flip-card__hint">Cliquez pour révéler</div>
+          </div>
+          <div class="flip-card__back">
+            <div class="flip-card__label" style="color:var(--pole-sim);">Brique 3 — Vecteur</div>
+            <div class="flip-card__answer">Un vecteur représente une <strong>direction</strong> et une <strong>intensité</strong> — un déplacement structuré dans l'espace.</div>
+            <div class="flip-card__formula">v⃗ = (vx, vy)</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LABS ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <p class="section-title">Les 3 labs d'approfondissement</p>
+    <div class="card-grid card-grid--2" style="gap:1rem;">
+
+      <!-- Lab 1 -->
+      <a href="lab-transformations.html" class="lab-card" style="border-top: 2px solid var(--cyan);">
+        <div class="lab-card__number">Lab 1 · 30 min · Brique 1</div>
+        <div class="lab-card__title" style="color:var(--cyan);">Transformations avancées</div>
+        <div class="lab-card__desc">
+          Composer deux fonctions et voir que l'ordre change le résultat. Le lien avec CSS <code>transform</code> devient évident.
+        </div>
+        <div class="lab-card__tags">
+          <span class="badge badge--tronc">Composition</span>
+          <span class="badge badge--lab">f∘g ≠ g∘f</span>
+          <span class="badge badge--lab">Scale · Translate · Rotate</span>
+        </div>
+        <div class="lab-card__cta" style="color:var(--cyan);">
+          Ouvrir le lab <span>→</span>
+        </div>
+      </a>
+
+      <!-- Lab 2 -->
+      <a href="lab-probabilite-avancee.html" class="lab-card" style="border-top: 2px solid var(--pole-data);">
+        <div class="lab-card__number">Lab 2 · 30 min · Brique 2</div>
+        <div class="lab-card__title" style="color:var(--pole-data);">Probabilité structurée</div>
+        <div class="lab-card__desc">
+          Probabilité biaisée, plusieurs runs simultanés — voir la variance se réduire au fil des essais.
+        </div>
+        <div class="lab-card__tags">
+          <span class="badge badge--data">Convergence</span>
+          <span class="badge badge--lab">Variance</span>
+          <span class="badge badge--lab">Loi des grands nombres</span>
+        </div>
+        <div class="lab-card__cta" style="color:var(--pole-data);">
+          Ouvrir le lab <span>→</span>
+        </div>
+      </a>
+
+      <!-- Lab 3 -->
+      <a href="lab-vecteurs-normalisation.html" class="lab-card" style="border-top: 2px solid var(--pole-sim);">
+        <div class="lab-card__number">Lab 3 · 30 min · Brique 3</div>
+        <div class="lab-card__title" style="color:var(--pole-sim);">Vecteurs &amp; normalisation</div>
+        <div class="lab-card__desc">
+          Séparer direction et intensité. Corriger le bug classique "vitesse diagonale" des jeux vidéo.
+        </div>
+        <div class="lab-card__tags">
+          <span class="badge badge--sim">Norme</span>
+          <span class="badge badge--lab">Direction</span>
+          <span class="badge badge--lab">‖v‖ = 1</span>
+        </div>
+        <div class="lab-card__cta" style="color:var(--pole-sim);">
+          Ouvrir le lab <span>→</span>
+        </div>
+      </a>
+
+      <!-- Coaching -->
+      <div class="lab-card" style="border-top: 2px solid var(--text-dim); cursor:default;">
+        <div class="lab-card__number">Coaching · 1h45 · Tous pôles</div>
+        <div class="lab-card__title" style="color:var(--text-mid);">Structuration projet</div>
+        <div class="lab-card__desc">
+          Formule, pseudo-code, visualisation, distinction modèle/algo/code. Guide ci-dessous.
+        </div>
+        <div class="lab-card__tags">
+          <span class="badge badge--sim">Pôle Simulation</span>
+          <span class="badge badge--data">Pôle Data</span>
+          <span class="badge badge--geo">Pôle Géométrie</span>
+          <span class="badge badge--sec">Pôle Sécurité</span>
+        </div>
+        <div class="lab-card__cta" style="color:var(--text-dim);">
+          ↓ Voir section coaching
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COACHING PROJET ═══════════════════════════════════════════════ -->
+<section class="section" id="coaching">
+  <div class="container">
+    <p class="section-title">💬 Coaching projet intensif (1h45)</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;" class="lab-layout">
+
+      <!-- Checklist livrables -->
+      <div>
+        <div class="card">
+          <h3 style="color:var(--text); margin-bottom:.25rem;">Ce que chaque groupe doit produire</h3>
+          <p style="font-size:.85rem; color:var(--text-dim); margin-bottom:.5rem;">À valider avant de quitter la séance.</p>
+          <ul class="checklist">
+            <li><span class="check-num">01</span>Formule math centrale écrite clairement <strong>en une seule ligne</strong></li>
+            <li><span class="check-num">02</span>Pseudo-code structuré : entrées → modèle → étapes → sortie</li>
+            <li><span class="check-num">03</span>Visualisation alignée avec le modèle (pas juste "un truc qui bouge")</li>
+            <li><span class="check-num">04</span>Distinction explicite : modèle ↔ algorithme ↔ implémentation</li>
+          </ul>
+        </div>
+
+        <!-- Questions obligatoires -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="color:var(--text); margin-bottom:.25rem;">Questions à poser à chaque groupe</h3>
+          <p style="font-size:.85rem; color:var(--text-dim); margin-bottom:.25rem;">Guide enseignant — à vérifier systématiquement.</p>
+          <ul class="q-list">
+            <li>Peut-on écrire votre modèle en une ligne ?</li>
+            <li>Où est la <strong>transformation</strong> dans votre projet ?</li>
+            <li>Où est <strong>l'incertitude</strong> ?</li>
+            <li>Où est la <strong>structure relationnelle</strong> ?</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Template pseudo-code + générateur -->
+      <div>
+        <div class="card">
+          <h3 style="color:var(--text); margin-bottom:.75rem;">Template pseudo-code</h3>
+          <p style="font-size:.85rem; color:var(--text-dim); margin-bottom:.75rem;">À distribuer ou projeter — les étudiants le remplissent pour leur projet.</p>
+          <div class="pseudo-template">
+            <button class="copy-btn" onclick="copyTemplate()">Copier</button>
+            <div><span class="kw">Entrée  :</span>  <span class="val">[ce que reçoit l'algorithme]</span></div>
+            <div><span class="kw">Modèle  :</span>  <span class="val">[la formule / règle math centrale]</span></div>
+            <div><span class="kw">Étape 1 :</span>  <span class="val">[première transformation]</span></div>
+            <div><span class="kw">Étape 2 :</span>  <span class="val">[deuxième transformation]</span></div>
+            <div><span class="kw">Étape n :</span>  <span class="val">[...]</span></div>
+            <div><span class="kw">Sortie  :</span>  <span class="val">[ce que produit l'algorithme]</span></div>
+          </div>
+        </div>
+
+        <!-- Générateur de phrase modèle -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="color:var(--text); margin-bottom:.25rem;">Générateur de phrase modèle</h3>
+          <p style="font-size:.85rem; color:var(--text-dim);">Choisissez votre pôle et votre projet pour obtenir une phrase modèle à adapter.</p>
+          <div class="generator">
+            <div class="generator-row">
+              <div class="control-group">
+                <label>Pôle</label>
+                <select id="gen-pole" onchange="generatePhrase()">
+                  <option value="">— Choisir —</option>
+                  <option value="sim">🧪 Simulation</option>
+                  <option value="data">📊 Data</option>
+                  <option value="geo">📐 Géométrie</option>
+                  <option value="sec">🔐 Sécurité</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Projet</label>
+                <select id="gen-project" onchange="generatePhrase()">
+                  <option value="">— Choisir —</option>
+                </select>
+              </div>
+            </div>
+            <div class="phrase-output" id="phrase-output" style="opacity:.4;">
+              Sélectionnez un pôle et un projet…
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Math Lab · École Decode · Bachelor 3 · Mathématiques appliquées au développement web</p>
+  </div>
+</footer>
+
+<script src="../scripts/utils.js"></script>
+<script>
+/* ── Copier template ──────────────────────────────────────────────── */
+function copyTemplate() {
+  const text = `Entrée  : [ce que reçoit l'algorithme]
+Modèle  : [la formule / règle math centrale]
+Étape 1 : [première transformation]
+Étape 2 : [deuxième transformation]
+Étape n : [...]
+Sortie  : [ce que produit l'algorithme]`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copié !';
+    btn.style.color = 'var(--cyan)';
+    setTimeout(() => { btn.textContent = 'Copier'; btn.style.color = ''; }, 2000);
+  });
+}
+
+/* ── Générateur de phrase modèle ──────────────────────────────────── */
+const PHRASES = {
+  sim: {
+    projects: ['Boids', 'Propagation S/I/R', 'Game of Life', 'Particules'],
+    phrases: [
+      "Des agents appliquent une moyenne vectorielle de leur voisinage pour produire un comportement collectif émergent.",
+      "Chaque agent passe de l'état S à I avec une probabilité β conditionnelle à la distance euclidienne à ses voisins infectés.",
+      "Une cellule survit si et seulement si son nombre de voisins vivants est compris entre 2 et 3.",
+      "La force appliquée à chaque particule est un vecteur normalisé vers la souris, pondéré par l'inverse du carré de la distance.",
+    ]
+  },
+  data: {
+    projects: ['A/B Testing', 'Trafic serveur', 'Dashboard prédictif'],
+    phrases: [
+      "La fréquence de conversion de chaque variante converge vers sa vraie probabilité quand le nombre d'essais tend vers l'infini.",
+      "Le nombre de requêtes en file suit une loi de Poisson(λ) ; le système sature quand λ > μ.",
+      "La valeur prédite est la moyenne mobile sur une fenêtre de w observations, extrapolée par la pente locale de la tendance.",
+    ]
+  },
+  geo: {
+    projects: ['Transformations', 'Voronoï', 'Pathfinding A*', 'Mandelbrot'],
+    phrases: [
+      "Chaque point est transformé par la composition T∘R∘S — translation, rotation, scaling appliqués dans cet ordre.",
+      "Chaque pixel est colorié selon l'argmin de la distance euclidienne à l'ensemble des sites générateurs.",
+      "A* minimise f(n) = g(n) + h(n) où h est la distance de Manhattan entre le nœud courant et l'objectif.",
+      "Un point c appartient à l'ensemble si la suite zₙ₊₁ = zₙ² + c reste bornée après un nombre maximal d'itérations.",
+    ]
+  },
+  sec: {
+    projects: ['Modulo interactif', 'Effet avalanche', 'Réseau de dépendances'],
+    phrases: [
+      "L'opération a mod n mappe tout entier vers un résidu unique dans {0, …, n−1}, créant une structure cyclique finie.",
+      "Une modification d'un seul bit en entrée propage des changements sur ~50% des bits de sortie par diffusion XOR itérée.",
+      "Les imports entre modules forment un graphe orienté acyclique ; un cycle détecté par DFS indique une dépendance circulaire.",
+    ]
+  }
+};
+
+document.getElementById('gen-pole').addEventListener('change', function() {
+  const pole = this.value;
+  const sel  = document.getElementById('gen-project');
+  sel.innerHTML = '<option value="">— Choisir —</option>';
+  if (pole && PHRASES[pole]) {
+    PHRASES[pole].projects.forEach((p, i) => {
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = p;
+      sel.appendChild(opt);
+    });
+  }
+  generatePhrase();
+});
+
+function generatePhrase() {
+  const pole    = document.getElementById('gen-pole').value;
+  const projIdx = document.getElementById('gen-project').value;
+  const out     = document.getElementById('phrase-output');
+  if (!pole || projIdx === '') {
+    out.textContent = 'Sélectionnez un pôle et un projet…';
+    out.style.opacity = '.4';
+    return;
+  }
+  out.style.opacity = '1';
+  out.textContent = PHRASES[pole].phrases[parseInt(projIdx)];
+}
+</script>
+</body>
+</html>
